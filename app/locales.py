@@ -386,6 +386,98 @@ TEXTS: dict[str, dict[str, str]] = {
         ),
         "btn_daily_7": "📈 7 kun",
         "btn_daily_30": "📈 30 kun",
+        # --- Premium: foydalanuvchi tomoni
+        "btn_premium": "⭐️ Premium",
+        "premium_offer": (
+            "⭐️ <b>Premium obuna</b>\n"
+            "<blockquote>👤 <b>Kim yozganini ko'rasiz</b> — obuna faol bo'lgandan "
+            "keyin kelgan xabarlarda muallif ismi ko'rinadi.\n"
+            "📊 <b>Batafsil statistika</b> — kunlik, haftalik va oylik.\n"
+            "🔕 <b>Reklamasiz</b> — bot ichida reklama ko'rinmaydi.</blockquote>\n"
+            "⚠️ <i>Halol ishlaydi: sizga yozmoqchi bo'lgan odam oldindan "
+            "ogohlantiriladi va ismi ko'rinishini bilib turib yozadi.</i>\n\n"
+            "Narxi: <b>{price}</b> ⭐️ — <b>{days}</b> kunga."
+        ),
+        "btn_premium_buy": "⭐️ {price} Stars — sotib olish",
+        "premium_title": "Premium obuna",
+        "premium_desc": "{days} kunlik Premium: muallif ismi, batafsil statistika, reklamasiz.",
+        "premium_paid": (
+            "✅ <b>Premium faollashdi!</b>\n"
+            "<blockquote>Tugash sanasi: <b>{until}</b></blockquote>\n"
+            "Endi sizga kelgan xabarlarda muallif ismi ko'rinadi."
+        ),
+        "premium_status": (
+            "⭐️ <b>Premium faol</b>\n"
+            "<blockquote>Tugaydi: <b>{until}</b> ({left} kun qoldi)</blockquote>"
+        ),
+        "premium_off": "⚠️ Premium hozircha o'chirilgan.",
+        "btn_premium_mode": "👤 Muallif ismi: {state}",
+        "premium_mode_on": "👤 Endi muallif ismi ko'rinadi.",
+        "premium_mode_off": "🔕 Muallif ismi ko'rsatilmaydi — xabarlar anonim keladi.",
+        # --- ochiq rejim: yozuvchiga ogohlantirish
+        "open_warning": (
+            "⚠️ <b>Diqqat!</b>\n"
+            "Bu foydalanuvchida Premium obuna bor — xabar yozsangiz "
+            "<b>ismingiz va username'ingiz unga ko'rinadi</b>.\n"
+            "<blockquote>Anonim qolmoqchi bo'lsangiz — yozmang.</blockquote>"
+        ),
+        "btn_write_signed": "✍️ Roziman, yozaman",
+        "incoming_signed_text": (
+            "💬 <b>Sizga yangi xabar!</b>\n"
+            "👤 {author}\n"
+            "<blockquote>{text}</blockquote>\n"
+            "↩️ <i>Javob berish uchun suring.</i>"
+        ),
+        "incoming_signed_media": (
+            "💬 <b>Sizga yangi xabar!</b>\n"
+            "👤 {author}\n"
+            "↩️ <i>Javob berish uchun suring.</i>"
+        ),
+        # --- Premium statistika
+        "btn_premium_stats": "📊 Batafsil",
+        "premium_stats": (
+            "📊 <b>Batafsil statistika</b>\n"
+            "<blockquote>💬 xabarlar · 👀 havolaga kirganlar</blockquote>\n"
+            "<b>Bugun:</b> 💬 {d_msg} · 👀 {d_view}\n"
+            "<b>Hafta:</b> 💬 {w_msg} · 👀 {w_view}\n"
+            "<b>Oy:</b> 💬 {m_msg} · 👀 {m_view}\n"
+            "<b>Jami:</b> 💬 {t_msg} · 👀 {t_view}\n"
+            "<pre>{chart}</pre>"
+        ),
+        "premium_only": "⭐️ Bu imkoniyat faqat Premium obunachilar uchun.",
+        # --- Premium: admin tomoni
+        "btn_adm_premium": "⭐️ Premium",
+        "premium_admin": (
+            "⭐️ <b>Premium</b>\n"
+            "<blockquote>✅ Faol obunachilar: {active}\n"
+            "📤 To'lovlar: {count} ta\n"
+            "⭐️ Jami: {stars} Stars\n"
+            "🆕 Bugun: {today}</blockquote>"
+        ),
+        "btn_premium_price": "⭐️ Narx: {price}",
+        "btn_premium_days": "📅 Muddat: {days} kun",
+        "btn_premium_ad": "📣 Reklama matni",
+        "btn_premium_list": "👥 Obunachilar",
+        "btn_premium_give": "➕ Qo'lda berish",
+        "premium_price_prompt": "⭐️ Yangi narxni Stars'da yozing (masalan <code>100</code>).",
+        "premium_days_prompt": "📅 Obuna necha kun bo'lsin? (masalan <code>30</code>)",
+        "premium_give_prompt": (
+            "➕ <b>Qo'lda Premium berish</b>\n\n"
+            "Foydalanuvchi ID va kunlar sonini yozing:\n"
+            "<code>123456789 30</code>\n\nBekor qilish — /admin"
+        ),
+        "premium_given": "✅ <code>{uid}</code> ga Premium berildi. Tugaydi: {until}",
+        "premium_taken": "✅ Premium olib tashlandi.",
+        "premium_list_title": "👥 <b>Obunachilar</b> — {count} ta\n\nOlib tashlash uchun bosing:",
+        "premium_list_empty": "👥 Faol obunachi yo'q.",
+        "ad_prompt": (
+            "📣 <b>Reklama matni</b>\n\n"
+            "Oddiy foydalanuvchilarga ko'rsatiladigan matnni yuboring.\n"
+            "O'chirish uchun <code>-</code> yuboring.\n\nBekor qilish — /admin"
+        ),
+        "ad_saved": "✅ Reklama matni saqlandi.",
+        "ad_cleared": "✅ Reklama o'chirildi.",
+        "number_bad": "⚠️ Raqam kiriting.",
         "admin_only": "⛔️ Bu buyruq faqat adminlar uchun.",
         "admin_stats": (
             "📊 <b>Umumiy statistika</b>\n\n"
@@ -736,6 +828,94 @@ TEXTS: dict[str, dict[str, str]] = {
         ),
         "btn_daily_7": "📈 7 дней",
         "btn_daily_30": "📈 30 дней",
+        "btn_premium": "⭐️ Premium",
+        "premium_offer": (
+            "⭐️ <b>Premium-подписка</b>\n"
+            "<blockquote>👤 <b>Видно, кто написал</b> — в сообщениях, пришедших "
+            "после активации, показывается имя автора.\n"
+            "📊 <b>Подробная статистика</b> — за день, неделю и месяц.\n"
+            "🔕 <b>Без рекламы</b> — в боте не показывается реклама.</blockquote>\n"
+            "⚠️ <i>Работает честно: тот, кто собирается вам написать, заранее "
+            "предупреждается и пишет, зная, что его имя будет видно.</i>\n\n"
+            "Цена: <b>{price}</b> ⭐️ за <b>{days}</b> дней."
+        ),
+        "btn_premium_buy": "⭐️ Купить за {price} Stars",
+        "premium_title": "Premium-подписка",
+        "premium_desc": "Premium на {days} дней: имя автора, подробная статистика, без рекламы.",
+        "premium_paid": (
+            "✅ <b>Premium активирован!</b>\n"
+            "<blockquote>Действует до: <b>{until}</b></blockquote>\n"
+            "Теперь в пришедших сообщениях будет видно имя автора."
+        ),
+        "premium_status": (
+            "⭐️ <b>Premium активен</b>\n"
+            "<blockquote>Действует до: <b>{until}</b> (осталось {left} дн.)</blockquote>"
+        ),
+        "premium_off": "⚠️ Premium сейчас отключён.",
+        "btn_premium_mode": "👤 Имя автора: {state}",
+        "premium_mode_on": "👤 Теперь имя автора видно.",
+        "premium_mode_off": "🔕 Имя автора не показывается — сообщения приходят анонимно.",
+        "open_warning": (
+            "⚠️ <b>Внимание!</b>\n"
+            "У этого пользователя Premium — если напишете, "
+            "<b>ваше имя и username будут ему видны</b>.\n"
+            "<blockquote>Хотите остаться анонимным — не пишите.</blockquote>"
+        ),
+        "btn_write_signed": "✍️ Согласен, напишу",
+        "incoming_signed_text": (
+            "💬 <b>Вам новое сообщение!</b>\n"
+            "👤 {author}\n"
+            "<blockquote>{text}</blockquote>\n"
+            "↩️ <i>Свайпните, чтобы ответить.</i>"
+        ),
+        "incoming_signed_media": (
+            "💬 <b>Вам новое сообщение!</b>\n"
+            "👤 {author}\n"
+            "↩️ <i>Свайпните, чтобы ответить.</i>"
+        ),
+        "btn_premium_stats": "📊 Подробно",
+        "premium_stats": (
+            "📊 <b>Подробная статистика</b>\n"
+            "<blockquote>💬 сообщения · 👀 переходы по ссылке</blockquote>\n"
+            "<b>Сегодня:</b> 💬 {d_msg} · 👀 {d_view}\n"
+            "<b>Неделя:</b> 💬 {w_msg} · 👀 {w_view}\n"
+            "<b>Месяц:</b> 💬 {m_msg} · 👀 {m_view}\n"
+            "<b>Всего:</b> 💬 {t_msg} · 👀 {t_view}\n"
+            "<pre>{chart}</pre>"
+        ),
+        "premium_only": "⭐️ Эта возможность только для Premium-подписчиков.",
+        "btn_adm_premium": "⭐️ Premium",
+        "premium_admin": (
+            "⭐️ <b>Premium</b>\n"
+            "<blockquote>✅ Активных подписчиков: {active}\n"
+            "📤 Платежей: {count}\n"
+            "⭐️ Всего: {stars} Stars\n"
+            "🆕 Сегодня: {today}</blockquote>"
+        ),
+        "btn_premium_price": "⭐️ Цена: {price}",
+        "btn_premium_days": "📅 Срок: {days} дн.",
+        "btn_premium_ad": "📣 Текст рекламы",
+        "btn_premium_list": "👥 Подписчики",
+        "btn_premium_give": "➕ Выдать вручную",
+        "premium_price_prompt": "⭐️ Напишите новую цену в Stars (например <code>100</code>).",
+        "premium_days_prompt": "📅 На сколько дней подписка? (например <code>30</code>)",
+        "premium_give_prompt": (
+            "➕ <b>Выдать Premium вручную</b>\n\n"
+            "Напишите ID пользователя и количество дней:\n"
+            "<code>123456789 30</code>\n\nОтмена — /admin"
+        ),
+        "premium_given": "✅ <code>{uid}</code> выдан Premium. До: {until}",
+        "premium_taken": "✅ Premium снят.",
+        "premium_list_title": "👥 <b>Подписчики</b> — {count}\n\nНажмите, чтобы снять:",
+        "premium_list_empty": "👥 Активных подписчиков нет.",
+        "ad_prompt": (
+            "📣 <b>Текст рекламы</b>\n\n"
+            "Пришлите текст, который увидят обычные пользователи.\n"
+            "Чтобы убрать — пришлите <code>-</code>.\n\nОтмена — /admin"
+        ),
+        "ad_saved": "✅ Текст рекламы сохранён.",
+        "ad_cleared": "✅ Реклама убрана.",
+        "number_bad": "⚠️ Введите число.",
         "admin_only": "⛔️ Команда только для админов.",
         "admin_stats": (
             "📊 <b>Общая статистика</b>\n\n"
@@ -1084,6 +1264,94 @@ TEXTS: dict[str, dict[str, str]] = {
         ),
         "btn_daily_7": "📈 7 days",
         "btn_daily_30": "📈 30 days",
+        "btn_premium": "⭐️ Premium",
+        "premium_offer": (
+            "⭐️ <b>Premium subscription</b>\n"
+            "<blockquote>👤 <b>See who wrote</b> — messages that arrive after "
+            "activation show the author's name.\n"
+            "📊 <b>Detailed statistics</b> — daily, weekly and monthly.\n"
+            "🔕 <b>No ads</b> — no promotions inside the bot.</blockquote>\n"
+            "⚠️ <i>It works honestly: anyone about to write to you is warned "
+            "beforehand and writes knowing their name will be visible.</i>\n\n"
+            "Price: <b>{price}</b> ⭐️ for <b>{days}</b> days."
+        ),
+        "btn_premium_buy": "⭐️ Buy for {price} Stars",
+        "premium_title": "Premium subscription",
+        "premium_desc": "{days} days of Premium: author's name, detailed stats, no ads.",
+        "premium_paid": (
+            "✅ <b>Premium activated!</b>\n"
+            "<blockquote>Valid until: <b>{until}</b></blockquote>\n"
+            "Incoming messages will now show the author's name."
+        ),
+        "premium_status": (
+            "⭐️ <b>Premium is active</b>\n"
+            "<blockquote>Until: <b>{until}</b> ({left} days left)</blockquote>"
+        ),
+        "premium_off": "⚠️ Premium is currently disabled.",
+        "btn_premium_mode": "👤 Author's name: {state}",
+        "premium_mode_on": "👤 The author's name is now shown.",
+        "premium_mode_off": "🔕 The author's name is hidden — messages arrive anonymously.",
+        "open_warning": (
+            "⚠️ <b>Heads up!</b>\n"
+            "This user has Premium — if you write, <b>your name and username "
+            "will be visible to them</b>.\n"
+            "<blockquote>If you want to stay anonymous — don't write.</blockquote>"
+        ),
+        "btn_write_signed": "✍️ I agree, I'll write",
+        "incoming_signed_text": (
+            "💬 <b>You have a new message!</b>\n"
+            "👤 {author}\n"
+            "<blockquote>{text}</blockquote>\n"
+            "↩️ <i>Swipe to reply.</i>"
+        ),
+        "incoming_signed_media": (
+            "💬 <b>You have a new message!</b>\n"
+            "👤 {author}\n"
+            "↩️ <i>Swipe to reply.</i>"
+        ),
+        "btn_premium_stats": "📊 Detailed",
+        "premium_stats": (
+            "📊 <b>Detailed statistics</b>\n"
+            "<blockquote>💬 messages · 👀 link opens</blockquote>\n"
+            "<b>Today:</b> 💬 {d_msg} · 👀 {d_view}\n"
+            "<b>Week:</b> 💬 {w_msg} · 👀 {w_view}\n"
+            "<b>Month:</b> 💬 {m_msg} · 👀 {m_view}\n"
+            "<b>Total:</b> 💬 {t_msg} · 👀 {t_view}\n"
+            "<pre>{chart}</pre>"
+        ),
+        "premium_only": "⭐️ This feature is for Premium subscribers only.",
+        "btn_adm_premium": "⭐️ Premium",
+        "premium_admin": (
+            "⭐️ <b>Premium</b>\n"
+            "<blockquote>✅ Active subscribers: {active}\n"
+            "📤 Payments: {count}\n"
+            "⭐️ Total: {stars} Stars\n"
+            "🆕 Today: {today}</blockquote>"
+        ),
+        "btn_premium_price": "⭐️ Price: {price}",
+        "btn_premium_days": "📅 Days: {days}",
+        "btn_premium_ad": "📣 Ad text",
+        "btn_premium_list": "👥 Subscribers",
+        "btn_premium_give": "➕ Grant manually",
+        "premium_price_prompt": "⭐️ Send the new price in Stars (for example <code>100</code>).",
+        "premium_days_prompt": "📅 How many days should it last? (for example <code>30</code>)",
+        "premium_give_prompt": (
+            "➕ <b>Grant Premium manually</b>\n\n"
+            "Send the user ID and the number of days:\n"
+            "<code>123456789 30</code>\n\nCancel — /admin"
+        ),
+        "premium_given": "✅ <code>{uid}</code> was granted Premium. Until: {until}",
+        "premium_taken": "✅ Premium removed.",
+        "premium_list_title": "👥 <b>Subscribers</b> — {count}\n\nTap to remove:",
+        "premium_list_empty": "👥 No active subscribers.",
+        "ad_prompt": (
+            "📣 <b>Ad text</b>\n\n"
+            "Send the text that regular users will see.\n"
+            "Send <code>-</code> to remove it.\n\nCancel — /admin"
+        ),
+        "ad_saved": "✅ Ad text saved.",
+        "ad_cleared": "✅ Ad removed.",
+        "number_bad": "⚠️ Enter a number.",
         "admin_only": "⛔️ Admins only.",
         "admin_stats": (
             "📊 <b>Global statistics</b>\n\n"

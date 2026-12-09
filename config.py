@@ -45,6 +45,12 @@ SEND_IMAGE_CARD: bool = True
 # Rasmni so'ramasdan avtomatik yuborish. False bo'lsa — faqat tugma bosilganda.
 AUTO_IMAGE_CARD: bool = False
 
+# ----------------------------- PREMIUM (Pro tarif) -----------------------------
+# To'lov Telegram Stars orqali — karta yoki hamyon kerak emas.
+PREMIUM_ENABLED: bool = True
+PREMIUM_PRICE_STARS: int = 100     # standart narx (admin paneldan o'zgartiriladi)
+PREMIUM_DAYS: int = 30             # necha kunga
+
 # MODERATSIYA: adminlar xabar muallifini ko'ra oladimi.
 # Har bir so'rov bot.log ga yoziladi.
 #   DEANON_OWNERS_ONLY = True  -> faqat .env dagi asosiy adminlar

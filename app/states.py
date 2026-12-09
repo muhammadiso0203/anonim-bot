@@ -7,6 +7,11 @@ class AnonSend(StatesGroup):
     writing = State()
 
 
+class AnonConfirm(StatesGroup):
+    """Premium egasiga yozishdan oldin rozilik kutilyapti."""
+    waiting = State()
+
+
 class AnonReply(StatesGroup):
     """Kelgan xabarga javob yozyapti."""
     writing = State()
@@ -30,6 +35,14 @@ class AdminAdd(StatesGroup):
 class AdminChannel(StatesGroup):
     """Majburiy obuna uchun kanal kutilyapti."""
     writing = State()
+
+
+class AdminPremium(StatesGroup):
+    """Narx, muddat, reklama matni yoki qo'lda Premium berish kutilyapti."""
+    price = State()
+    days = State()
+    ad = State()
+    give = State()
 
 
 class EmojiSet(StatesGroup):

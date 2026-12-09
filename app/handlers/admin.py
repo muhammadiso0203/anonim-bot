@@ -41,10 +41,12 @@ from app.keyboards import (
     emoji_item_kb,
     emoji_list_kb,
     messages_kb,
+    premium_admin_kb,
+    premium_list_kb,
     users_kb,
 )
 from app.locales import alert, t
-from app.states import AdminAdd, AdminBroadcast, AdminChannel, EmojiSet
+from app.states import AdminAdd, AdminBroadcast, AdminChannel, AdminPremium, EmojiSet
 
 log = logging.getLogger(__name__)
 
@@ -294,6 +296,29 @@ async def _messages_view(lang: str, page: int = 0) -> tuple[str, InlineKeyboardM
     return text, messages_kb(lang, page, pages)
 
 
+def _premium_price() -> int:
+    return max(1, bot_settings.value_int("premium_price", config.PREMIUM_PRICE_STARS))
+
+
+def _premium_days() -> int:
+    return max(1, bot_settings.value_int("premium_days", config.PREMIUM_DAYS))
+
+
+async def _premium_view(lang: str) -> tuple[str, InlineKeyboardMarkup]:
+    stats = await db.payment_stats()
+    return (
+        t(lang, "premium_admin", **stats),
+        premium_admin_kb(lang, _premium_price(), _premium_days()),
+    )
+
+
+async def _premium_list_view(lang: str) -> tuple[str, InlineKeyboardMarkup]:
+    rows = await db.premium_rows()
+    if not rows:
+        return t(lang, "premium_list_empty"), premium_list_kb(lang, [])
+    return t(lang, "premium_list_title", count=len(rows)), premium_list_kb(lang, rows)
+
+
 def _can_deanon(user_id: int) -> bool:
     """Bu admin xabar muallifini ko'ra oladimi."""
     if not config.DEANON_ENABLED:
@@ -481,6 +506,36 @@ async def cb_admin(
                 await call.message.edit_reply_markup(reply_markup=None)
             except Exception:  # noqa: BLE001
                 pass
+        return
+    elif action == "premium":
+        await state.clear()
+        text, markup = await _premium_view(lang)
+    elif action == "pr_list":
+        await state.clear()
+        text, markup = await _premium_list_view(lang)
+    elif action == "pr_take":
+        await db.revoke_premium(callback_data.arg)
+        await call.answer(alert(lang, "premium_taken"))
+        text, markup = await _premium_list_view(lang)
+    elif action == "pr_price":
+        await state.set_state(AdminPremium.price)
+        await _safe_edit(call, t(lang, "premium_price_prompt"), admin_back_kb(lang))
+        await call.answer()
+        return
+    elif action == "pr_days":
+        await state.set_state(AdminPremium.days)
+        await _safe_edit(call, t(lang, "premium_days_prompt"), admin_back_kb(lang))
+        await call.answer()
+        return
+    elif action == "pr_ad":
+        await state.set_state(AdminPremium.ad)
+        await _safe_edit(call, t(lang, "ad_prompt"), admin_back_kb(lang))
+        await call.answer()
+        return
+    elif action == "pr_give":
+        await state.set_state(AdminPremium.give)
+        await _safe_edit(call, t(lang, "premium_give_prompt"), admin_back_kb(lang))
+        await call.answer()
         return
     elif action == "settings":
         await state.clear()
@@ -811,4 +866,59 @@ async def on_channel_add(
     )
     await message.answer(t(lang, "channel_added", title=html.quote(chat.title or "")))
     text, markup = await _channels_view(lang)
+    await message.answer(text, reply_markup=markup)
+
+
+# ------------------------------------------------------- Premium sozlamalari
+
+@router.message(AdminPremium.price)
+async def on_premium_price(message: Message, state: FSMContext, lang: str) -> None:
+    raw = (message.text or "").strip()
+    if not raw.isdigit() or int(raw) < 1:
+        await message.answer(t(lang, "number_bad"))
+        return
+    await bot_settings.set_value("premium_price", raw)
+    await state.clear()
+    text, markup = await _premium_view(lang)
+    await message.answer(text, reply_markup=markup)
+
+
+@router.message(AdminPremium.days)
+async def on_premium_days(message: Message, state: FSMContext, lang: str) -> None:
+    raw = (message.text or "").strip()
+    if not raw.isdigit() or int(raw) < 1:
+        await message.answer(t(lang, "number_bad"))
+        return
+    await bot_settings.set_value("premium_days", raw)
+    await state.clear()
+    text, markup = await _premium_view(lang)
+    await message.answer(text, reply_markup=markup)
+
+
+@router.message(AdminPremium.ad)
+async def on_premium_ad(message: Message, state: FSMContext, lang: str) -> None:
+    raw = (message.html_text if message.text else "").strip()
+    await state.clear()
+    if raw in ("-", "—"):
+        await bot_settings.set_value("ad_text", "")
+        await message.answer(t(lang, "ad_cleared"))
+    else:
+        await bot_settings.set_value("ad_text", raw)
+        await message.answer(t(lang, "ad_saved"))
+    text, markup = await _premium_view(lang)
+    await message.answer(text, reply_markup=markup)
+
+
+@router.message(AdminPremium.give)
+async def on_premium_give(message: Message, state: FSMContext, lang: str) -> None:
+    parts = (message.text or "").split()
+    if len(parts) != 2 or not parts[0].isdigit() or not parts[1].isdigit():
+        await message.answer(t(lang, "premium_give_prompt"))
+        return
+    uid, days = int(parts[0]), int(parts[1])
+    await db.ensure_user(uid)
+    until = await db.grant_premium(uid, days)
+    await state.clear()
+    await message.answer(t(lang, "premium_given", uid=uid, until=until[:10]))
+    text, markup = await _premium_view(lang)
     await message.answer(text, reply_markup=markup)

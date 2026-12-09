@@ -159,6 +159,56 @@ chiqarib yuboradi — u boshqa hech kimga anonim yoza olmaydi.
 
 Bir xabar uchun shikoyat faqat bir marta yuboriladi. Ban olish: **🚫 Banlanganlar**.
 
+### ⭐️ Premium (Pro tarif)
+
+To'lov **Telegram Stars** orqali — karta, hamyon, provayder kerak emas.
+Foydalanuvchi `/premium` yoki `/start` ekranidagi tugmani bosadi, narxni
+ko'radi va bir bosishda to'laydi.
+
+**Premium nimani beradi:**
+
+| | |
+|---|---|
+| 👤 **Kim yozganini ko'rish** | Obuna faol bo'lgandan keyin kelgan xabarlarda muallif ismi va username'i ko'rinadi |
+| 📊 **Batafsil statistika** | Bugun / hafta / oy / jami — xabarlar va havolaga kirganlar, 7 kunlik jadval bilan |
+| 🔕 **Reklamasiz** | Admin qo'ygan reklama matni Premium egasiga ko'rsatilmaydi |
+
+**Muhim — bu yerda aldov yo'q.** Premium egasining havolasini bosgan odam
+xabar yozishdan **oldin** ogohlantiriladi:
+
+> ⚠️ **Diqqat!** Bu foydalanuvchida Premium obuna bor — xabar yozsangiz
+> **ismingiz va username'ingiz unga ko'rinadi**.
+> Anonim qolmoqchi bo'lsangiz — yozmang.
+
+Faqat **«✍️ Roziman, yozaman»** tugmasi bosilgandan keyin yozish oynasi
+ochiladi. Ya'ni muallif ismi ko'rinishi uning o'z roziligi bilan bo'ladi —
+hech kim aldanmaydi va botga shikoyat tushmaydi.
+
+Premium egasi xohlasa bu rejimni o'chirib qo'yishi mumkin
+(**👤 Muallif ismi: ✅/❌**) — shunda xabarlar avvalgidek anonim keladi.
+
+**Admin paneli → ⭐️ Premium:**
+
+| Tugma | Vazifasi |
+|---|---|
+| ⭐️ Narx | Stars'dagi narx |
+| 📅 Muddat | Obuna necha kunga |
+| 👥 Obunachilar | Faol obunachilar, bosib olib tashlash |
+| ➕ Qo'lda berish | `123456789 30` — ID va kunlar |
+| 📣 Reklama matni | Oddiy foydalanuvchilarga ko'rinadigan matn (`-` — o'chirish) |
+
+Tepasida: faol obunachilar soni, to'lovlar soni, jami Stars va bugungi to'lovlar.
+
+```python
+# config.py — standart qiymatlar
+PREMIUM_ENABLED = True
+PREMIUM_PRICE_STARS = 100
+PREMIUM_DAYS = 30
+```
+
+Obuna faol paytda qayta sotib olinsa — muddat **ustiga qo'shiladi**, qaytadan
+boshlanmaydi.
+
 ### Xabar muallifini aniqlash (moderatsiya)
 
 Uch xil yo'l bor:

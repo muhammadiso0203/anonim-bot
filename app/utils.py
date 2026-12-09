@@ -225,6 +225,35 @@ async def missing_channels(bot: Bot, user_id: int) -> list:
     return missing
 
 
+def sender_name(row: Any) -> str:
+    """Ochiq rejimda ko'rsatiladigan nom."""
+    if row is None:
+        return "—"
+    name = html.quote((row["first_name"] or "").strip())
+    if row["username"]:
+        tag = "@" + html.quote(row["username"])
+        return f"{name} ({tag})" if name else tag
+    return name or ("ID " + str(row["user_id"]))
+
+
+def open_mode_on(receiver: Any) -> bool:
+    """Qabul qiluvchi Premium va muallif ismini ko'rishni yoqqanmi."""
+    if not config.PREMIUM_ENABLED:
+        return False
+    try:
+        return db.premium_active(receiver) and bool(receiver["open_mode"])
+    except (KeyError, IndexError, TypeError):
+        return False
+
+
+async def ad_suffix(user_row: Any) -> str:
+    """Oddiy foydalanuvchiga reklama, Premium egasiga — bo'sh."""
+    text = (settings.value("ad_text", "") or "").strip()
+    if not text or db.premium_active(user_row):
+        return ""
+    return "\n\n" + text
+
+
 async def relay_message(
     bot: Bot,
     message: Message,
@@ -244,8 +273,13 @@ async def relay_message(
     kind_name = content_kind(message) or "text"
     followup = _album_followup(message, receiver_id)
 
-    key_text = "incoming_text" if kind == "anon" else "reply_text"
-    key_media = "incoming_media" if kind == "anon" else "reply_media"
+    signed = kind == "anon" and open_mode_on(receiver)
+    if signed:
+        key_text, key_media = "incoming_signed_text", "incoming_signed_media"
+    else:
+        key_text = "incoming_text" if kind == "anon" else "reply_text"
+        key_media = "incoming_media" if kind == "anon" else "reply_media"
+    author = sender_name(await db.get_user(sender_id)) if signed else ""
 
     mid: Optional[int] = None
     markup = None
@@ -269,16 +303,16 @@ async def relay_message(
         if message.text and not verbatim:
             sent = await bot.send_message(
                 receiver_id,
-                t(rlang, key_text, text=rich_text(message)),
+                t(rlang, key_text, text=rich_text(message), author=author),
                 reply_markup=markup,
             )
             dest_id = sent.message_id
 
         elif kind_name in CAPTION_CONTENT and not followup and not verbatim:
             if message.caption:
-                caption = t(rlang, key_text, text=rich_text(message))
+                caption = t(rlang, key_text, text=rich_text(message), author=author)
             else:
-                caption = t(rlang, key_media)
+                caption = t(rlang, key_media, author=author)
             sent = await bot.copy_message(
                 chat_id=receiver_id,
                 from_chat_id=message.chat.id,
@@ -294,7 +328,7 @@ async def relay_message(
             # premium emojili xabarlar: alohida sarlavha + aynan nusxa.
             # Nusxalashda premium emoji va stikerlar asl holida yetib boradi.
             if not followup:
-                header = await bot.send_message(receiver_id, t(rlang, key_media))
+                header = await bot.send_message(receiver_id, t(rlang, key_media, author=author))
                 dest_id2 = header.message_id
             sent = await bot.copy_message(
                 chat_id=receiver_id,

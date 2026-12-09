@@ -7,6 +7,8 @@ from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.fsm.context import FSMContext
 from aiogram.types import (
     BotCommand,
+    LabeledPrice,
+    PreCheckoutQuery,
     BotCommandScopeChat,
     CallbackQuery,
     InlineKeyboardMarkup,
@@ -14,16 +16,18 @@ from aiogram.types import (
 )
 
 import config
-from app import database as db
+from app import database as db, settings as bot_settings
 from app.handlers.anon import start_anon_session
 from app.keyboards import (
     LangCB,
+    PremCB,
     SubCB,
     NavCB,
     ToggleCB,
     UnblockCB,
     UrlCB,
     back_kb,
+    premium_kb,
     blocked_kb,
     cancel_kb,
     lang_kb,
@@ -33,7 +37,7 @@ from app.keyboards import (
 )
 from app.locales import COMMANDS, LANG_NAMES, alert, t
 from app.states import Issue
-from app.utils import missing_channels, user_link
+from app.utils import ad_suffix, missing_channels, user_link
 
 router = Router(name="menu")
 
@@ -58,7 +62,127 @@ async def _safe_edit(call: CallbackQuery, text: str, markup: InlineKeyboardMarku
 
 async def _start_view(user, lang: str) -> tuple[str, InlineKeyboardMarkup]:
     link = user_link(user["code"])
-    return t(lang, "start_main", link=link), share_kb(lang, link)
+    return t(lang, "start_main", link=link) + await ad_suffix(user), share_kb(lang, link)
+
+
+# ------------------------------------------------------------------ Premium
+
+def _premium_price() -> int:
+    return max(1, bot_settings.value_int("premium_price", config.PREMIUM_PRICE_STARS))
+
+
+def _premium_days() -> int:
+    return max(1, bot_settings.value_int("premium_days", config.PREMIUM_DAYS))
+
+
+async def _premium_view(user, lang: str) -> tuple[str, InlineKeyboardMarkup]:
+    price, days = _premium_price(), _premium_days()
+    active = db.premium_active(user)
+    if active:
+        until = (user["premium_until"] or "")[:10]
+        left = 0
+        try:
+            from datetime import datetime, timezone
+
+            left = max(
+                0,
+                (datetime.fromisoformat(user["premium_until"])
+                 - datetime.now(timezone.utc)).days,
+            )
+        except (TypeError, ValueError):
+            pass
+        text = t(lang, "premium_status", until=until, left=left)
+    else:
+        text = t(lang, "premium_offer", price=price, days=days)
+    return text, premium_kb(lang, price, active, bool(user["open_mode"]))
+
+
+async def _premium_stats_text(user_id: int, lang: str) -> str:
+    stats = await db.user_period_stats(user_id)
+    rows = await db.user_daily(user_id, 7)
+    lines = [f"{'sana':<6}{'xabar':>7}{'otish':>7}"]
+    for row in rows:
+        lines.append(f"{row['date'][5:]:<6}{row['messages']:>7}{row['views']:>7}")
+    return t(lang, "premium_stats", chart="\n".join(lines), **stats)
+
+
+@router.message(Command("premium", "pro"))
+async def cmd_premium(message: Message, state: FSMContext, lang: str, user) -> None:
+    await state.clear()
+    if not config.PREMIUM_ENABLED:
+        await message.answer(t(lang, "premium_off"))
+        return
+    text, markup = await _premium_view(user, lang)
+    await message.answer(text, reply_markup=markup)
+
+
+@router.callback_query(PremCB.filter())
+async def cb_premium(
+    call: CallbackQuery, callback_data: PremCB, state: FSMContext, lang: str, user, bot: Bot
+) -> None:
+    if not config.PREMIUM_ENABLED:
+        await call.answer(alert(lang, "premium_off"), show_alert=True)
+        return
+    action = callback_data.action
+
+    if action == "buy":
+        price, days = _premium_price(), _premium_days()
+        await call.answer()
+        await bot.send_invoice(
+            chat_id=call.from_user.id,
+            title=t(lang, "premium_title"),
+            description=t(lang, "premium_desc", days=days),
+            payload=f"premium:{days}:{price}",
+            currency="XTR",
+            prices=[LabeledPrice(label=t(lang, "premium_title"), amount=price)],
+        )
+        return
+
+    if action == "mode":
+        if not db.premium_active(user):
+            await call.answer(alert(lang, "premium_only"), show_alert=True)
+            return
+        new_value = not bool(user["open_mode"])
+        await db.set_open_mode(call.from_user.id, new_value)
+        await call.answer(
+            alert(lang, "premium_mode_on" if new_value else "premium_mode_off"),
+            show_alert=True,
+        )
+        user = await db.get_user(call.from_user.id)
+    elif action == "stats":
+        if not db.premium_active(user):
+            await call.answer(alert(lang, "premium_only"), show_alert=True)
+            return
+        await call.answer()
+        await call.message.answer(await _premium_stats_text(call.from_user.id, lang))
+        return
+
+    text, markup = await _premium_view(user, lang)
+    await _safe_edit(call, text, markup)
+    await call.answer()
+
+
+@router.pre_checkout_query()
+async def on_pre_checkout(query: PreCheckoutQuery) -> None:
+    await query.answer(ok=True)
+
+
+@router.message(F.successful_payment)
+async def on_paid(message: Message, state: FSMContext, lang: str) -> None:
+    payment = message.successful_payment
+    days = _premium_days()
+    parts = (payment.invoice_payload or "").split(":")
+    if len(parts) >= 2 and parts[1].isdigit():
+        days = int(parts[1])
+    until = await db.grant_premium(message.from_user.id, days)
+    await db.add_payment(
+        message.from_user.id,
+        payment.total_amount,
+        days,
+        payment.telegram_payment_charge_id,
+    )
+    await state.clear()
+    await message.answer(t(lang, "premium_paid", until=until[:10]))
 
 
 async def _stats_view(user, lang: str) -> tuple[str, InlineKeyboardMarkup]:

@@ -25,6 +25,8 @@ CREATE TABLE IF NOT EXISTS users (
     accepting      INTEGER NOT NULL DEFAULT 1,
     stopped_bot    INTEGER NOT NULL DEFAULT 0,
     banned         INTEGER NOT NULL DEFAULT 0,
+    premium_until  TEXT,
+    open_mode      INTEGER NOT NULL DEFAULT 1,
     ban_reason     TEXT,
     created_at     TEXT    NOT NULL,
     last_active    TEXT    NOT NULL
@@ -55,6 +57,16 @@ CREATE TABLE IF NOT EXISTS channels (
     added_by    INTEGER,
     created_at  TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS payments (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id     INTEGER NOT NULL,
+    stars       INTEGER NOT NULL,
+    days        INTEGER NOT NULL,
+    charge_id   TEXT,
+    created_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_pay_user ON payments(user_id);
 
 CREATE TABLE IF NOT EXISTS settings (
     key   TEXT PRIMARY KEY,
@@ -130,6 +142,12 @@ async def _migrate() -> None:
         )
     if "ban_reason" not in cols:
         await db().execute("ALTER TABLE users ADD COLUMN ban_reason TEXT")
+    if "premium_until" not in cols:
+        await db().execute("ALTER TABLE users ADD COLUMN premium_until TEXT")
+    if "open_mode" not in cols:
+        await db().execute(
+            "ALTER TABLE users ADD COLUMN open_mode INTEGER NOT NULL DEFAULT 1"
+        )
     await db().commit()
 
 
@@ -381,6 +399,106 @@ async def broadcast_counts() -> dict[str, int]:
         "all": len(await broadcast_targets(0)),
         "active": len(await broadcast_targets(1)),
         "got": len(await broadcast_targets(2)),
+    }
+
+
+# -------------------------------------------------------------- premium
+
+def _is_future(value: Optional[str]) -> bool:
+    if not value:
+        return False
+    try:
+        return datetime.fromisoformat(value) > datetime.now(timezone.utc)
+    except ValueError:
+        return False
+
+
+async def is_premium(user_id: int) -> bool:
+    cur = await db().execute(
+        "SELECT premium_until FROM users WHERE user_id = ?", (user_id,)
+    )
+    row = await cur.fetchone()
+    return bool(row) and _is_future(row["premium_until"])
+
+
+def premium_active(row) -> bool:
+    """Tayyor qatordan tekshirish (qo'shimcha so'rovsiz)."""
+    try:
+        return bool(row) and _is_future(row["premium_until"])
+    except (KeyError, IndexError):
+        return False
+
+
+async def premium_until(user_id: int) -> Optional[str]:
+    cur = await db().execute(
+        "SELECT premium_until FROM users WHERE user_id = ?", (user_id,)
+    )
+    row = await cur.fetchone()
+    return row["premium_until"] if row else None
+
+
+async def grant_premium(user_id: int, days: int) -> str:
+    """Obunani uzaytiradi. Faol bo'lsa — ustiga qo'shiladi."""
+    from datetime import timedelta
+
+    current = await premium_until(user_id)
+    base = datetime.now(timezone.utc)
+    if current and _is_future(current):
+        try:
+            base = datetime.fromisoformat(current)
+        except ValueError:
+            pass
+    new_until = (base + timedelta(days=days)).isoformat(timespec="seconds")
+    await db().execute(
+        "UPDATE users SET premium_until = ? WHERE user_id = ?", (new_until, user_id)
+    )
+    await db().commit()
+    return new_until
+
+
+async def revoke_premium(user_id: int) -> None:
+    await db().execute(
+        "UPDATE users SET premium_until = NULL WHERE user_id = ?", (user_id,)
+    )
+    await db().commit()
+
+
+async def set_open_mode(user_id: int, value: bool) -> None:
+    """Premium egasi muallif ismini ko'rishni yoqadi/o'chiradi."""
+    await db().execute(
+        "UPDATE users SET open_mode = ? WHERE user_id = ?", (int(value), user_id)
+    )
+    await db().commit()
+
+
+async def premium_rows() -> list:
+    cur = await db().execute(
+        "SELECT user_id, username, first_name, premium_until FROM users"
+        " WHERE premium_until IS NOT NULL ORDER BY premium_until DESC"
+    )
+    return [r for r in await cur.fetchall() if _is_future(r["premium_until"])]
+
+
+async def add_payment(
+    user_id: int, stars: int, days: int, charge_id: Optional[str]
+) -> None:
+    await db().execute(
+        "INSERT INTO payments (user_id, stars, days, charge_id, created_at)"
+        " VALUES (?, ?, ?, ?, ?)",
+        (user_id, stars, days, charge_id, _now()),
+    )
+    await db().commit()
+
+
+async def payment_stats() -> dict[str, int]:
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    return {
+        "count": await _scalar("SELECT COUNT(*) FROM payments"),
+        "stars": await _scalar("SELECT COALESCE(SUM(stars), 0) FROM payments"),
+        "today": await _scalar(
+            "SELECT COUNT(*) FROM payments WHERE substr(created_at, 1, 10) = ?", (today,)
+        ),
+        "active": len(await premium_rows()),
     }
 
 
@@ -637,6 +755,60 @@ async def profile_stats(user_id: int) -> dict[str, int]:
     }
 
 
+async def _since(days: int) -> str:
+    from datetime import timedelta
+
+    return (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%d")
+
+
+async def user_period_stats(user_id: int) -> dict[str, int]:
+    """Premium statistika: bugun / hafta / oy / jami."""
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    week, month = await _since(6), await _since(29)
+    out: dict[str, int] = {}
+    for prefix, start in (("d", today), ("w", week), ("m", month)):
+        out[f"{prefix}_msg"] = await _scalar(
+            "SELECT COUNT(*) FROM messages WHERE receiver_id = ?"
+            " AND substr(created_at, 1, 10) >= ?",
+            (user_id, start),
+        )
+        out[f"{prefix}_view"] = await _scalar(
+            "SELECT COUNT(*) FROM link_views WHERE owner_id = ?"
+            " AND substr(created_at, 1, 10) >= ?",
+            (user_id, start),
+        )
+    out["t_msg"] = await _scalar(
+        "SELECT COUNT(*) FROM messages WHERE receiver_id = ?", (user_id,)
+    )
+    out["t_view"] = await _scalar(
+        "SELECT COUNT(*) FROM link_views WHERE owner_id = ?", (user_id,)
+    )
+    return out
+
+
+async def user_daily(user_id: int, days: int = 7) -> list[dict]:
+    from datetime import timedelta
+
+    today = datetime.now(timezone.utc).date()
+    out = []
+    for back in range(days - 1, -1, -1):
+        day = (today - timedelta(days=back)).strftime("%Y-%m-%d")
+        out.append({
+            "date": day,
+            "messages": await _scalar(
+                "SELECT COUNT(*) FROM messages WHERE receiver_id = ?"
+                " AND substr(created_at, 1, 10) = ?",
+                (user_id, day),
+            ),
+            "views": await _scalar(
+                "SELECT COUNT(*) FROM link_views WHERE owner_id = ?"
+                " AND substr(created_at, 1, 10) = ?",
+                (user_id, day),
+            ),
+        })
+    return out
+
+
 async def global_stats() -> dict[str, int]:
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     return {
@@ -653,6 +825,7 @@ async def global_stats() -> dict[str, int]:
         "views": await _scalar("SELECT COUNT(*) FROM link_views"),
         "banned": await _scalar("SELECT COUNT(*) FROM users WHERE banned = 1"),
         "channels": await _scalar("SELECT COUNT(*) FROM channels"),
+        "premium": len(await premium_rows()),
     }
 
 

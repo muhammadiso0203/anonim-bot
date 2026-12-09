@@ -60,6 +60,15 @@ class AdminCB(CallbackData, prefix="adm"):
     arg: int = 0
 
 
+class PremCB(CallbackData, prefix="prm"):
+    action: str          # buy | mode | stats | back
+    arg: int = 0
+
+
+class OpenCB(CallbackData, prefix="opn"):
+    action: str          # ok
+
+
 class EmojiCB(CallbackData, prefix="emj"):
     action: str          # pick | reset | resetall | back
     idx: int = 0
@@ -98,7 +107,9 @@ def share_kb(lang: str, link: str, extra: bool = True) -> InlineKeyboardMarkup:
     )
     if extra:
         kb.row(
-            _b(label(lang, "btn_settings"), callback_data=NavCB(to="settings").pack())
+            _b(label(lang, "btn_premium"), style=GREEN,
+               callback_data=PremCB(action="back").pack()),
+            _b(label(lang, "btn_settings"), callback_data=NavCB(to="settings").pack()),
         )
     return kb.as_markup()
 
@@ -243,7 +254,8 @@ def admin_kb(lang: str) -> InlineKeyboardMarkup:
         _b(label(lang, "btn_adm_settings"), callback_data=AdminCB(action="settings").pack()),
     )
     kb.row(
-        _b(label(lang, "btn_adm_backup"), style=GREEN, callback_data=AdminCB(action="backup").pack()),
+        _b(label(lang, "btn_adm_premium"), style=GREEN, callback_data=AdminCB(action="premium").pack()),
+        _b(label(lang, "btn_adm_backup"), callback_data=AdminCB(action="backup").pack()),
     )
     kb.row(
         _b(label(lang, "btn_refresh"), callback_data=AdminCB(action="home").pack()),
@@ -480,4 +492,78 @@ def daily_kb(lang: str, days: int) -> InlineKeyboardMarkup:
            callback_data=AdminCB(action="daily", arg=30).pack()),
     )
     kb.row(_b(label(lang, "btn_back"), callback_data=AdminCB(action="home").pack()))
+    return kb.as_markup()
+
+
+# ------------------------------------------------------------ Premium
+
+def premium_kb(
+    lang: str, price: int, is_premium: bool, open_mode: bool
+) -> InlineKeyboardMarkup:
+    kb = InlineKeyboardBuilder()
+    if is_premium:
+        state = label(lang, "on" if open_mode else "off")
+        kb.row(
+            _b(label(lang, "btn_premium_mode", state=state),
+               style=GREEN if open_mode else RED,
+               callback_data=PremCB(action="mode").pack())
+        )
+        kb.row(
+            _b(label(lang, "btn_premium_stats"),
+               callback_data=PremCB(action="stats").pack())
+        )
+    kb.row(
+        _b(label(lang, "btn_premium_buy", price=price), style=GREEN,
+           callback_data=PremCB(action="buy").pack())
+    )
+    kb.row(_b(label(lang, "btn_back"), callback_data=NavCB(to="link").pack()))
+    return kb.as_markup()
+
+
+def open_warning_kb(lang: str) -> InlineKeyboardMarkup:
+    """Premium egasiga yozishdan oldin rozilik."""
+    kb = InlineKeyboardBuilder()
+    kb.row(
+        _b(label(lang, "btn_write_signed"), style=GREEN,
+           callback_data=OpenCB(action="ok").pack())
+    )
+    kb.row(
+        _b(label(lang, "btn_cancel"), style=RED,
+           callback_data=CancelCB(scope="send").pack())
+    )
+    return kb.as_markup()
+
+
+def premium_admin_kb(lang: str, price: int, days: int) -> InlineKeyboardMarkup:
+    kb = InlineKeyboardBuilder()
+    kb.row(
+        _b(label(lang, "btn_premium_price", price=price),
+           callback_data=AdminCB(action="pr_price").pack()),
+        _b(label(lang, "btn_premium_days", days=days),
+           callback_data=AdminCB(action="pr_days").pack()),
+    )
+    kb.row(
+        _b(label(lang, "btn_premium_list"),
+           callback_data=AdminCB(action="pr_list").pack()),
+        _b(label(lang, "btn_premium_give"), style=GREEN,
+           callback_data=AdminCB(action="pr_give").pack()),
+    )
+    kb.row(
+        _b(label(lang, "btn_premium_ad"),
+           callback_data=AdminCB(action="pr_ad").pack())
+    )
+    kb.row(_b(label(lang, "btn_back"), callback_data=AdminCB(action="home").pack()))
+    return kb.as_markup()
+
+
+def premium_list_kb(lang: str, rows: list) -> InlineKeyboardMarkup:
+    kb = InlineKeyboardBuilder()
+    for row in rows:
+        name = row["first_name"] or row["username"] or str(row["user_id"])
+        until = (row["premium_until"] or "")[:10]
+        kb.row(
+            _b(f"❌ {name} · {until}", style=RED,
+               callback_data=AdminCB(action="pr_take", arg=row["user_id"]).pack())
+        )
+    kb.row(_b(label(lang, "btn_back"), callback_data=AdminCB(action="premium").pack()))
     return kb.as_markup()

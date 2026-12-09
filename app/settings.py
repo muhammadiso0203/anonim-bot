@@ -25,7 +25,17 @@ TOGGLES: tuple[tuple[str, str], ...] = (
 )
 TOGGLE_NAMES = tuple(name for name, _ in TOGGLES)
 
+#: Raqam va matn ko'rinishidagi sozlamalar (narx, muddat, reklama matni)
+VALUE_PREFIX = "val:"
+VALUES: tuple[tuple[str, str], ...] = (
+    ("premium_price", "PREMIUM_PRICE_STARS"),
+    ("premium_days", "PREMIUM_DAYS"),
+    ("ad_text", ""),
+)
+VALUE_NAMES = tuple(name for name, _ in VALUES)
+
 _cache: dict[str, bool] = {}
+_values: dict[str, str] = {}
 
 
 def default(name: str) -> bool:
@@ -47,11 +57,43 @@ def set_cache(raw_settings: dict[str, str]) -> None:
             _cache[name] = value == "1"
 
 
+def value(name: str, default: str = "") -> str:
+    """Matnli sozlama: bazadagi qiymat, bo'lmasa config.py, bo'lmasa default."""
+    if name in _values:
+        return _values[name]
+    fallback = dict(VALUES).get(name, "")
+    if fallback:
+        return str(getattr(config, fallback, default))
+    return default
+
+
+def value_int(name: str, default: int = 0) -> int:
+    raw = value(name, str(default))
+    try:
+        return int(raw)
+    except (TypeError, ValueError):
+        return default
+
+
+async def set_value(name: str, raw: str) -> None:
+    from app import database as db
+
+    if name not in VALUE_NAMES:
+        return
+    await db.set_setting(VALUE_PREFIX + name, raw)
+    _values[name] = raw
+
+
 async def load() -> None:
     from app import database as db
 
     try:
         set_cache(await db.settings_with_prefix(PREFIX))
+        _values.clear()
+        for key, raw in (await db.settings_with_prefix(VALUE_PREFIX)).items():
+            name = key[len(VALUE_PREFIX):]
+            if name in VALUE_NAMES:
+                _values[name] = raw
     except Exception as exc:  # noqa: BLE001
         log.warning("Sozlamalar o'qilmadi: %s", exc)
 
