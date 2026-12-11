@@ -255,11 +255,8 @@ async def cb_who(call: CallbackQuery, callback_data: MsgCB, lang: str) -> None:
         return
 
     author = await db.get_user(int(row["sender_id"]))
-    num = await db.alias_num(call.from_user.id, int(row["sender_id"]))
     await call.answer(
-        alert(lang, "who_result",
-              author=sender_name_plain(author),
-              alias=alert(lang, "alias_name", num=num)),
+        alert(lang, "who_result", author=sender_name_plain(author)),
         show_alert=True,
     )
 

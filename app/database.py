@@ -50,15 +50,6 @@ CREATE INDEX IF NOT EXISTS idx_msg_receiver ON messages(receiver_id);
 CREATE INDEX IF NOT EXISTS idx_msg_sender   ON messages(sender_id);
 CREATE INDEX IF NOT EXISTS idx_msg_dest     ON messages(receiver_id, dest_msg_id);
 
-CREATE TABLE IF NOT EXISTS aliases (
-    receiver_id INTEGER NOT NULL,
-    sender_id   INTEGER NOT NULL,
-    num         INTEGER NOT NULL,
-    created_at  TEXT    NOT NULL,
-    PRIMARY KEY (receiver_id, sender_id)
-);
-CREATE INDEX IF NOT EXISTS idx_alias_num ON aliases(receiver_id, num);
-
 CREATE TABLE IF NOT EXISTS channels (
     chat_id     INTEGER PRIMARY KEY,
     title       TEXT,
@@ -852,51 +843,12 @@ async def delete_message(message_row_id: int) -> None:
     await db().commit()
 
 
-# --------------------------------------------------------------- aliaslar
-# «Yozuvchi #N» — ism emas, faqat doimiy tartib raqami. Bitta odam bitta
-# egaga har doim bir xil raqam bo'lib ko'rinadi, boshqa egaga esa boshqa
-# raqam: shunday qilib raqamlar bir-biri bilan taqqoslanmaydi.
+# -------------------------------------------------------------- yozuvchilar
 
-async def alias_num(receiver_id: int, sender_id: int) -> int:
-    """Shu egaga yozgan odamning doimiy raqami (kerak bo'lsa yaratiladi)."""
-    cur = await db().execute(
-        "SELECT num FROM aliases WHERE receiver_id = ? AND sender_id = ?",
-        (receiver_id, sender_id),
-    )
-    row = await cur.fetchone()
-    if row is not None:
-        return int(row["num"])
-    await db().execute(
-        "INSERT OR IGNORE INTO aliases (receiver_id, sender_id, num, created_at) "
-        "SELECT ?, ?, COALESCE(MAX(num), 0) + 1, ? FROM aliases WHERE receiver_id = ?",
-        (receiver_id, sender_id, _now(), receiver_id),
-    )
-    await db().commit()
-    cur = await db().execute(
-        "SELECT num FROM aliases WHERE receiver_id = ? AND sender_id = ?",
-        (receiver_id, sender_id),
-    )
-    row = await cur.fetchone()
-    return int(row["num"]) if row is not None else 1
-
-
-async def alias_count(receiver_id: int) -> int:
-    """Shu egaga necha xil odam yozgan (ismlarsiz)."""
+async def writers_count(receiver_id: int) -> int:
+    """Shu egaga necha xil odam anonim xabar yozgan (ismlarsiz sanoq)."""
     return await _scalar(
-        "SELECT COUNT(*) FROM aliases WHERE receiver_id = ?", (receiver_id,)
+        "SELECT COUNT(DISTINCT sender_id) FROM messages"
+        " WHERE receiver_id = ? AND kind = 'anon'",
+        (receiver_id,),
     )
-
-
-async def alias_top(receiver_id: int, limit: int = 3) -> list[dict]:
-    """Eng ko'p yozgan raqamlar: [{"num": 7, "count": 12}, ...]."""
-    cur = await db().execute(
-        "SELECT a.num AS num, COUNT(m.id) AS cnt "
-        "FROM aliases a "
-        "JOIN messages m ON m.receiver_id = a.receiver_id "
-        "                AND m.sender_id = a.sender_id "
-        "                AND m.kind = 'anon' "
-        "WHERE a.receiver_id = ? "
-        "GROUP BY a.num ORDER BY cnt DESC, a.num ASC LIMIT ?",
-        (receiver_id, limit),
-    )
-    return [{"num": int(r["num"]), "count": int(r["cnt"])} for r in await cur.fetchall()]

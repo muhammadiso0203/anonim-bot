@@ -103,20 +103,12 @@ async def _premium_stats_text(user_id: int, lang: str) -> str:
     lines = [f"{'sana':<6}{'xabar':>7}{'otish':>7}"]
     for row in rows:
         lines.append(f"{row['date'][5:]:<6}{row['messages']:>7}{row['views']:>7}")
-    writers = await db.alias_count(user_id)
-    top_rows = await db.alias_top(user_id, 3)
-    top = ""
-    if top_rows:
-        items = ", ".join(
-            t(lang, "premium_top_item", num=r["num"], count=r["count"]) for r in top_rows
-        )
-        top = t(lang, "premium_top", list=items)
+    writers = await db.writers_count(user_id)
     return t(
         lang,
         "premium_stats",
         chart="\n".join(lines),
         writers=writers,
-        top=top,
         **stats,
     )
 

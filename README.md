@@ -170,26 +170,18 @@ ko'radi va bir bosishda to'laydi.
 | | |
 |---|---|
 | 👤 **Kimligini bilish** | Xabar ostidagi tugma — bosilganda muallifning ismi va username'i chiqadi |
-| 🙋 **Yozuvchi #N** | Har bir yozuvchiga doimiy raqam — kim qayta-qayta yozayotgani ko'rinadi (ismsiz) |
-| 📊 **Batafsil statistika** | Bugun / hafta / oy / jami, 7 kunlik jadval, yozuvchilar soni va eng faollari |
+| 📊 **Batafsil statistika** | Bugun / hafta / oy / jami, 7 kunlik jadval va yozuvchilar soni |
 | 🔕 **Reklamasiz** | Admin qo'ygan reklama matni Premium egasiga ko'rsatilmaydi |
-
-**🙋 Yozuvchi #N qanday ishlaydi.** Har bir (ega, yozuvchi) juftligi uchun
-bazada doimiy raqam saqlanadi (`aliases` jadvali). Bitta odam bitta egaga
-har doim bir xil raqam bo'lib ko'rinadi — `Yozuvchi #7`. Ism emas, shuning
-uchun anonimlik buzilmaydi, lekin ega kim takror yozayotganini ko'radi va
-aniq bitta odamni bloklay oladi. Raqamlar har bir ega uchun alohida
-boshlanadi, ya'ni ikki ega raqamlarni taqqoslab odamni aniqlay olmaydi.
-Bu Premium faol bo'lganda avtomatik ishlaydi.
 
 **👤 «Kimligini bilish» tugmasi.** Premium egasiga kelgan har bir anonim
 xabar ostida shu tugma turadi. Bosilganda muallifning ismi va username'i
 chiqadi:
 
 > 👤 Ali (@ali_x)
-> 🙋 Yozuvchi #7
 
-Tugma faqat **bilib yozilgan** xabarlarda ishlaydi. Yozuvchi yozish oynasida
+Xabarning o'zi hamma uchun bir xil ko'rinadi — matnda hech qanday belgi
+yo'q, ism faqat tugma bosilganda chiqadi. Tugma faqat **bilib yozilgan**
+xabarlarda ishlaydi. Yozuvchi yozish oynasida
 bitta kichik satrni ko'radi:
 
 > ℹ️ *Bu foydalanuvchi ismlar ko'rinadigan rejimni yoqgan.*
