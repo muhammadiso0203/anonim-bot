@@ -52,11 +52,6 @@ async def start_anon_session(
     notified = open_mode_on(target)
     await state.update_data(target_id=int(target["user_id"]), notified=notified)
     text = t(lang, "anon_prompt")
-    # Qabul qiluvchi muallif ismini ko'radigan rejimda bo'lsa — bitta kichik
-    # satr. Yozishni to'smaydi, tugma ham bosilmaydi. Shu satr ko'rsatilgan
-    # xabarning muallifinigina keyin oshkor qilish mumkin.
-    if notified:
-        text += "\n\n" + t(lang, "open_notice")
     if config.DEANON_ENABLED and config.SHOW_MODERATION_NOTICE:
         text += "\n" + t(lang, "moderation_notice")
     await message.answer(text, reply_markup=cancel_send_kb(lang))
@@ -255,10 +250,11 @@ async def cb_who(call: CallbackQuery, callback_data: MsgCB, lang: str) -> None:
         return
 
     author = await db.get_user(int(row["sender_id"]))
-    await call.answer(
-        alert(lang, "who_result", author=sender_name_plain(author)),
-        show_alert=True,
-    )
+    await call.answer()
+    if call.message is not None:
+        await call.message.answer(
+            t(lang, "who_result", author=html.quote(sender_name_plain(author)))
+        )
 
 
 @router.callback_query(MsgCB.filter(F.action == "img"))

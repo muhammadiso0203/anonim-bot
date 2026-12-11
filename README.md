@@ -184,7 +184,6 @@ yo'q, ism faqat tugma bosilganda chiqadi. Tugma faqat **bilib yozilgan**
 xabarlarda ishlaydi. Yozuvchi yozish oynasida
 bitta kichik satrni ko'radi:
 
-> ℹ️ *Bu foydalanuvchi ismlar ko'rinadigan rejimni yoqgan.*
 
 Satr yozishni to'smaydi — tugma bosish kerak emas, darhol yozish mumkin,
 ammo odam ismi ko'rinishini bilib yozadi. Shunday xabar bazaga `signed = 1`

@@ -414,7 +414,6 @@ TEXTS: dict[str, dict[str, str]] = {
         "premium_mode_on": "👤 Endi muallif ismi ko'rinadi.",
         "premium_mode_off": "🔕 Muallif ismi ko'rsatilmaydi — xabarlar anonim keladi.",
         # --- ochiq rejim: yozuvchiga ogohlantirish
-        "open_notice": "ℹ️ <i>Bu foydalanuvchi ismlar ko'rinadigan rejimni yoqgan.</i>",
         "btn_who": "👤 Kimligini bilish",
         "who_result": "👤 {author}",
         "who_not_signed": (
