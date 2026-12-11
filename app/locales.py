@@ -390,8 +390,9 @@ TEXTS: dict[str, dict[str, str]] = {
         "btn_premium": "⭐️ Premium",
         "premium_offer": (
             "⭐️ <b>Premium obuna</b>\n"
-            "<blockquote>👤 <b>Kim yozganini ko'rasiz</b> — obuna faol bo'lgandan "
-            "keyin kelgan xabarlarda muallif ismi ko'rinadi.\n"
+            "<blockquote>👤 <b>Kim yozganini ko'rasiz</b> — xabar ostidagi "
+            "«Kimligini bilish» tugmasi muallifning ismi va username'ini "
+            "ko'rsatadi.\n"
             "🙋 <b>Takroriy yozuvchilar</b> — har bir yozuvchiga doimiy raqam: "
             "«Yozuvchi #7». Kim qayta-qayta yozayotgani ko'rinadi.\n"
             "📊 <b>Batafsil statistika</b> — kunlik, haftalik va oylik.\n"
@@ -428,16 +429,13 @@ TEXTS: dict[str, dict[str, str]] = {
             "🙋 <i>{alias}</i>\n\n"
             "↩️ <i>Javob berish uchun suring.</i>"
         ),
-        "incoming_signed_text": (
-            "💬 <b>Sizga yangi xabar!</b>\n"
-            "👤 {author}\n"
-            "<blockquote>{text}</blockquote>\n"
-            "↩️ <i>Javob berish uchun suring.</i>"
-        ),
-        "incoming_signed_media": (
-            "💬 <b>Sizga yangi xabar!</b>\n"
-            "👤 {author}\n"
-            "↩️ <i>Javob berish uchun suring.</i>"
+        "btn_who": "👤 Kimligini bilish",
+        "who_result": "👤 {author}\n🙋 {alias}",
+        "who_not_signed": (
+            "🔒 Bu xabar anonim yozilgan — muallifiga ismi ko'rinmasligi "
+            "va'da qilingan.\n\n"
+            "/premium → «Muallif ismi» ni yoqsangiz, keyingi yozuvchilar "
+            "buni bilib yozadi va ismlari ochiladi."
         ),
         # --- Premium statistika
         "btn_premium_stats": "📊 Batafsil",
@@ -840,8 +838,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "btn_premium": "⭐️ Premium",
         "premium_offer": (
             "⭐️ <b>Premium-подписка</b>\n"
-            "<blockquote>👤 <b>Видно, кто написал</b> — в сообщениях, пришедших "
-            "после активации, показывается имя автора.\n"
+            "<blockquote>👤 <b>Видно, кто написал</b> — кнопка «Узнать, кто "
+            "написал» под сообщением показывает имя и username автора.\n"
             "🙋 <b>Постоянные авторы</b> — у каждого автора свой номер: "
             "«Автор #7». Видно, кто пишет повторно.\n"
             "📊 <b>Подробная статистика</b> — за день, неделю и месяц.\n"
@@ -877,16 +875,13 @@ TEXTS: dict[str, dict[str, str]] = {
             "🙋 <i>{alias}</i>\n\n"
             "↩️ <i>Свайпните, чтобы ответить.</i>"
         ),
-        "incoming_signed_text": (
-            "💬 <b>Вам новое сообщение!</b>\n"
-            "👤 {author}\n"
-            "<blockquote>{text}</blockquote>\n"
-            "↩️ <i>Свайпните, чтобы ответить.</i>"
-        ),
-        "incoming_signed_media": (
-            "💬 <b>Вам новое сообщение!</b>\n"
-            "👤 {author}\n"
-            "↩️ <i>Свайпните, чтобы ответить.</i>"
+        "btn_who": "👤 Узнать, кто написал",
+        "who_result": "👤 {author}\n🙋 {alias}",
+        "who_not_signed": (
+            "🔒 Это сообщение написано анонимно — автору обещали, что его "
+            "имя не увидят.\n\n"
+            "/premium → включите «Имя автора»: кто напишет после этого, "
+            "знает об этом, и его имя будет видно."
         ),
         "btn_premium_stats": "📊 Подробно",
         "premium_stats": (
@@ -1285,8 +1280,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "btn_premium": "⭐️ Premium",
         "premium_offer": (
             "⭐️ <b>Premium subscription</b>\n"
-            "<blockquote>👤 <b>See who wrote</b> — messages that arrive after "
-            "activation show the author's name.\n"
+            "<blockquote>👤 <b>See who wrote</b> — the \"See who wrote\" button "
+            "under a message shows the author's name and username.\n"
             "🙋 <b>Repeat writers</b> — every writer gets a permanent number: "
             "\"Writer #7\". You can see who writes again and again.\n"
             "📊 <b>Detailed statistics</b> — daily, weekly and monthly.\n"
@@ -1322,16 +1317,13 @@ TEXTS: dict[str, dict[str, str]] = {
             "🙋 <i>{alias}</i>\n\n"
             "↩️ <i>Swipe to reply.</i>"
         ),
-        "incoming_signed_text": (
-            "💬 <b>You have a new message!</b>\n"
-            "👤 {author}\n"
-            "<blockquote>{text}</blockquote>\n"
-            "↩️ <i>Swipe to reply.</i>"
-        ),
-        "incoming_signed_media": (
-            "💬 <b>You have a new message!</b>\n"
-            "👤 {author}\n"
-            "↩️ <i>Swipe to reply.</i>"
+        "btn_who": "👤 See who wrote",
+        "who_result": "👤 {author}\n🙋 {alias}",
+        "who_not_signed": (
+            "🔒 This message was written anonymously — the author was "
+            "promised their name stays hidden.\n\n"
+            "/premium → turn on \"Author's name\": whoever writes after "
+            "that knows it, and their name is shown."
         ),
         "btn_premium_stats": "📊 Detailed",
         "premium_stats": (

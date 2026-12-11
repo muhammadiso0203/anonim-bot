@@ -110,9 +110,15 @@ def share_kb(lang: str, link: str, extra: bool = True) -> InlineKeyboardMarkup:
     return kb.as_markup()
 
 
-def incoming_kb(lang: str, mid: int, can_block: bool = True) -> InlineKeyboardMarkup:
+def incoming_kb(
+    lang: str, mid: int, can_block: bool = True, can_reveal: bool = False
+) -> InlineKeyboardMarkup:
     """Kelgan anonim xabar ostidagi tugmalar (admin paneldan boshqariladi)."""
     kb = InlineKeyboardBuilder()
+    if can_reveal:
+        kb.row(
+            _b(label(lang, "btn_who"), callback_data=MsgCB(action="who", mid=mid).pack())
+        )
     top = []
     if settings.get("SHOW_REPLY_BUTTON"):
         top.append(

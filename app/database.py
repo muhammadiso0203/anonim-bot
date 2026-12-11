@@ -41,6 +41,7 @@ CREATE TABLE IF NOT EXISTS messages (
     content     TEXT    NOT NULL DEFAULT 'text',
     body         TEXT,
     reported     INTEGER NOT NULL DEFAULT 0,
+    signed       INTEGER NOT NULL DEFAULT 0,
     dest_msg_id  INTEGER,
     dest_msg_id2 INTEGER,
     created_at  TEXT    NOT NULL
@@ -137,6 +138,12 @@ async def _migrate() -> None:
     if "reported" not in cols:
         await db().execute(
             "ALTER TABLE messages ADD COLUMN reported INTEGER NOT NULL DEFAULT 0"
+        )
+    if "signed" not in cols:
+        # 1 — yozuvchi ismi ko'rinishini bilib yozgan (ogohlantirish satri
+        # ko'rsatilgan). Faqat shunday xabarlarning muallifi oshkor bo'ladi.
+        await db().execute(
+            "ALTER TABLE messages ADD COLUMN signed INTEGER NOT NULL DEFAULT 0"
         )
 
     cur = await db().execute("PRAGMA table_info(users)")
@@ -296,12 +303,14 @@ async def add_message(
     content: str = "text",
     body: Optional[str] = None,
     dest_msg_id: Optional[int] = None,
+    signed: bool = False,
 ) -> int:
     cur = await db().execute(
         "INSERT INTO messages (sender_id, receiver_id, parent_id, kind, content,"
-        " body, dest_msg_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        " body, dest_msg_id, signed, created_at)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (sender_id, receiver_id, parent_id, kind, content,
-         (body or "")[:1000] or None, dest_msg_id, _now()),
+         (body or "")[:1000] or None, dest_msg_id, int(signed), _now()),
     )
     await db().commit()
     return int(cur.lastrowid)

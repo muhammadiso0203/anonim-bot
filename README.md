@@ -169,7 +169,7 @@ ko'radi va bir bosishda to'laydi.
 
 | | |
 |---|---|
-| 👤 **Kim yozganini ko'rish** | Obuna faol bo'lgandan keyin kelgan xabarlarda muallif ismi va username'i ko'rinadi |
+| 👤 **Kimligini bilish** | Xabar ostidagi tugma — bosilganda muallifning ismi va username'i chiqadi |
 | 🙋 **Yozuvchi #N** | Har bir yozuvchiga doimiy raqam — kim qayta-qayta yozayotgani ko'rinadi (ismsiz) |
 | 📊 **Batafsil statistika** | Bugun / hafta / oy / jami, 7 kunlik jadval, yozuvchilar soni va eng faollari |
 | 🔕 **Reklamasiz** | Admin qo'ygan reklama matni Premium egasiga ko'rsatilmaydi |
@@ -182,14 +182,32 @@ aniq bitta odamni bloklay oladi. Raqamlar har bir ega uchun alohida
 boshlanadi, ya'ni ikki ega raqamlarni taqqoslab odamni aniqlay olmaydi.
 Bu Premium faol bo'lganda avtomatik ishlaydi.
 
-**👤 Muallif ismi rejimida** yozuvchi yozish oynasida bitta kichik satrni
-ko'radi:
+**👤 «Kimligini bilish» tugmasi.** Premium egasiga kelgan har bir anonim
+xabar ostida shu tugma turadi. Bosilganda muallifning ismi va username'i
+chiqadi:
+
+> 👤 Ali (@ali_x)
+> 🙋 Yozuvchi #7
+
+Tugma faqat **bilib yozilgan** xabarlarda ishlaydi. Yozuvchi yozish oynasida
+bitta kichik satrni ko'radi:
 
 > ℹ️ *Bu foydalanuvchi ismlar ko'rinadigan rejimni yoqgan.*
 
-Satr yozishni to'smaydi — tugma bosish kerak emas, darhol yozish mumkin.
-Ammo odam ismi ko'rinishini bilib yozadi: anonimlik va'da qilinib buzilmaydi,
-shuning uchun botga shikoyat ham tushmaydi.
+Satr yozishni to'smaydi — tugma bosish kerak emas, darhol yozish mumkin,
+ammo odam ismi ko'rinishini bilib yozadi. Shunday xabar bazaga `signed = 1`
+bo'lib yoziladi va keyin uning muallifi ochiladi.
+
+Agar ega **👤 Muallif ismi** rejimini o'chirib qo'ygan bo'lsa, yozuvchiga
+hech narsa aytilmaydi — unga anonimlik va'da qilinadi. Bunday xabarda tugma
+bosilsa ism chiqmaydi:
+
+> 🔒 Bu xabar anonim yozilgan — muallifiga ismi ko'rinmasligi va'da
+> qilingan. /premium → «Muallif ismi» ni yoqsangiz, keyingi yozuvchilar
+> buni bilib yozadi va ismlari ochiladi.
+
+Ya'ni rejim yoqilgandan **keyin** kelgan xabarlar ochiladi, undan oldingilari
+— yo'q. Shu tufayli hech kim aldanmaydi va botga shikoyat tushmaydi.
 
 Premium egasi xohlasa bu rejimni o'chirib qo'yishi mumkin
 (**👤 Muallif ismi: ✅/❌**) — shunda xabarlar avvalgidek anonim keladi.

@@ -225,15 +225,30 @@ async def missing_channels(bot: Bot, user_id: int) -> list:
     return missing
 
 
-def sender_name(row: Any) -> str:
-    """Ochiq rejimda ko'rsatiladigan nom."""
+def sender_name_plain(row: Any) -> str:
+    """Ism va username — HTML'siz (alert matni uchun)."""
     if row is None:
         return "—"
-    name = html.quote((row["first_name"] or "").strip())
+    name = (row["first_name"] or "").strip()
     if row["username"]:
-        tag = "@" + html.quote(row["username"])
+        tag = "@" + row["username"]
         return f"{name} ({tag})" if name else tag
     return name or ("ID " + str(row["user_id"]))
+
+
+def reveal_ok(msg_row: Any, receiver: Any) -> bool:
+    """Muallifni oshkor qilish mumkinmi.
+
+    Faqat ikki shart birga bajarilganda: qabul qiluvchida Premium bor va
+    xabar yozilganda muallif ismi ko'rinishini bilgan (signed = 1).
+    Anonimlik va'da qilingan xabarning muallifi hech qachon ko'rsatilmaydi.
+    """
+    if not alias_on(receiver):
+        return False
+    try:
+        return bool(msg_row["signed"])
+    except (KeyError, IndexError, TypeError):
+        return False
 
 
 def open_mode_on(receiver: Any) -> bool:
@@ -271,6 +286,7 @@ async def relay_message(
     receiver: Any,
     kind: str = "anon",
     parent_id: Optional[int] = None,
+    notified: Optional[bool] = None,
     _retry: bool = True,
 ) -> tuple[str, Optional[int]]:
     """Xabarni anonim holda qabul qiluvchiga uzatadi.
@@ -283,16 +299,15 @@ async def relay_message(
     kind_name = content_kind(message) or "text"
     followup = _album_followup(message, receiver_id)
 
-    signed = kind == "anon" and open_mode_on(receiver)
-    aliased = kind == "anon" and not signed and alias_on(receiver)
-    if signed:
-        key_text, key_media = "incoming_signed_text", "incoming_signed_media"
-    elif aliased:
+    # `signed` — yozuvchi ismi ko'rinishini bilib yozdimi. Faqat shunday
+    # xabarning muallifini «Kimligini bilish» tugmasi ko'rsatadi.
+    signed = kind == "anon" and open_mode_on(receiver) and notified is not False
+    aliased = kind == "anon" and alias_on(receiver)
+    if aliased:
         key_text, key_media = "incoming_alias_text", "incoming_alias_media"
     else:
         key_text = "incoming_text" if kind == "anon" else "reply_text"
         key_media = "incoming_media" if kind == "anon" else "reply_media"
-    author = sender_name(await db.get_user(sender_id)) if signed else ""
     alias = ""
     if aliased:
         alias = t(rlang, "alias_name", num=await db.alias_num(receiver_id, sender_id))
@@ -307,8 +322,11 @@ async def relay_message(
             kind=kind,
             content=kind_name,
             body=message.text or message.caption,
+            signed=signed,
         )
-        markup = incoming_kb(rlang, mid, can_block=(kind == "anon"))
+        markup = incoming_kb(
+            rlang, mid, can_block=(kind == "anon"), can_reveal=aliased
+        )
 
     verbatim = needs_verbatim(message)
 
@@ -319,17 +337,16 @@ async def relay_message(
         if message.text and not verbatim:
             sent = await bot.send_message(
                 receiver_id,
-                t(rlang, key_text, text=rich_text(message), author=author, alias=alias),
+                t(rlang, key_text, text=rich_text(message), alias=alias),
                 reply_markup=markup,
             )
             dest_id = sent.message_id
 
         elif kind_name in CAPTION_CONTENT and not followup and not verbatim:
             if message.caption:
-                caption = t(rlang, key_text, text=rich_text(message),
-                                author=author, alias=alias)
+                caption = t(rlang, key_text, text=rich_text(message), alias=alias)
             else:
-                caption = t(rlang, key_media, author=author, alias=alias)
+                caption = t(rlang, key_media, alias=alias)
             sent = await bot.copy_message(
                 chat_id=receiver_id,
                 from_chat_id=message.chat.id,
@@ -346,7 +363,7 @@ async def relay_message(
             # Nusxalashda premium emoji va stikerlar asl holida yetib boradi.
             if not followup:
                 header = await bot.send_message(
-                    receiver_id, t(rlang, key_media, author=author, alias=alias)
+                    receiver_id, t(rlang, key_media, alias=alias)
                 )
                 dest_id2 = header.message_id
             sent = await bot.copy_message(
@@ -382,6 +399,7 @@ async def relay_message(
             await db.delete_message(mid)
         if _retry and await custom_emoji_problem(exc):
             return await relay_message(
-                bot, message, sender_id, receiver, kind, parent_id, _retry=False
+                bot, message, sender_id, receiver, kind, parent_id,
+                notified=notified, _retry=False,
             )
         return FAIL, None

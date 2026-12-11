@@ -26,10 +26,13 @@ from app.utils import (
     OK,
     ad_suffix,
     album_route,
+    alias_on,
     content_kind,
     is_forbidden_content,
     open_mode_on,
     relay_message,
+    reveal_ok,
+    sender_name_plain,
     get_bot_username,
     too_long,
     user_link,
@@ -46,11 +49,13 @@ async def start_anon_session(
 ) -> None:
     """Foydalanuvchini «anonim yozish» holatiga o'tkazadi."""
     await state.set_state(AnonSend.writing)
-    await state.update_data(target_id=int(target["user_id"]))
+    notified = open_mode_on(target)
+    await state.update_data(target_id=int(target["user_id"]), notified=notified)
     text = t(lang, "anon_prompt")
     # Qabul qiluvchi muallif ismini ko'radigan rejimda bo'lsa — bitta kichik
-    # satr. Yozishni to'smaydi, tugma ham bosilmaydi.
-    if open_mode_on(target):
+    # satr. Yozishni to'smaydi, tugma ham bosilmaydi. Shu satr ko'rsatilgan
+    # xabarning muallifinigina keyin oshkor qilish mumkin.
+    if notified:
         text += "\n\n" + t(lang, "open_notice")
     if config.DEANON_ENABLED and config.SHOW_MODERATION_NOTICE:
         text += "\n" + t(lang, "moderation_notice")
@@ -124,7 +129,10 @@ async def on_anon_message(
         await message.answer(t(lang, "unsupported"), reply_markup=cancel_send_kb(lang))
         return
 
-    result, mid = await relay_message(bot, message, sender_id, target, kind="anon")
+    result, mid = await relay_message(
+        bot, message, sender_id, target, kind="anon",
+        notified=bool(data.get("notified")),
+    )
 
     if result == FAIL:
         await state.clear()
@@ -229,6 +237,32 @@ async def on_swipe_reply(message: Message, lang: str, user, bot: Bot) -> None:
 
 
 # ------------------------------- qabul qiluvchi tugmalari: rasm / o'chirish
+
+@router.callback_query(MsgCB.filter(F.action == "who"))
+async def cb_who(call: CallbackQuery, callback_data: MsgCB, lang: str) -> None:
+    """Premium egasi muallifni ko'radi — faqat bilib yozilgan xabarlarda."""
+    row = await db.get_message(callback_data.mid)
+    if row is None or int(row["receiver_id"]) != call.from_user.id:
+        await call.answer(alert(lang, "msg_not_found"), show_alert=True)
+        return
+
+    receiver = await db.get_user(call.from_user.id)
+    if not alias_on(receiver):
+        await call.answer(alert(lang, "premium_only"), show_alert=True)
+        return
+    if not reveal_ok(row, receiver):
+        await call.answer(alert(lang, "who_not_signed"), show_alert=True)
+        return
+
+    author = await db.get_user(int(row["sender_id"]))
+    num = await db.alias_num(call.from_user.id, int(row["sender_id"]))
+    await call.answer(
+        alert(lang, "who_result",
+              author=sender_name_plain(author),
+              alias=alert(lang, "alias_name", num=num)),
+        show_alert=True,
+    )
+
 
 @router.callback_query(MsgCB.filter(F.action == "img"))
 async def cb_make_image(
