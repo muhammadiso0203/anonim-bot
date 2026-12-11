@@ -102,10 +102,9 @@ def share_kb(lang: str, link: str, extra: bool = True) -> InlineKeyboardMarkup:
         _b(label(lang, "btn_share"), style=GREEN, url=share_url(link, label(lang, "share_text")))
     )
     if extra:
+        # Premium tugmasi bu yerda ko'rsatilmaydi — /premium buyrug'i orqali.
         kb.row(
-            _b(label(lang, "btn_premium"), style=GREEN,
-               callback_data=PremCB(action="back").pack()),
-            _b(label(lang, "btn_settings"), callback_data=NavCB(to="settings").pack()),
+            _b(label(lang, "btn_settings"), callback_data=NavCB(to="settings").pack())
         )
     return kb.as_markup()
 

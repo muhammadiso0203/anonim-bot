@@ -1348,6 +1348,7 @@ COMMANDS: dict[str, list[tuple[str, str]]] = {
         ("mystats", "📊 Statistikam"),
         ("url", "🔗 Havolani yangilash"),
         ("issue", "💡 G'oya yuborish"),
+        ("premium", "⭐️ Premium obuna"),
         ("settings", "⚙️ Sozlamalar"),
     ],
     "ru": [
@@ -1355,6 +1356,7 @@ COMMANDS: dict[str, list[tuple[str, str]]] = {
         ("mystats", "📊 Моя статистика"),
         ("url", "🔗 Обновить ссылку"),
         ("issue", "💡 Предложить идею"),
+        ("premium", "⭐️ Premium-подписка"),
         ("settings", "⚙️ Настройки"),
     ],
     "en": [
@@ -1362,6 +1364,7 @@ COMMANDS: dict[str, list[tuple[str, str]]] = {
         ("mystats", "📊 My statistics"),
         ("url", "🔗 Update the link"),
         ("issue", "💡 Share an idea"),
+        ("premium", "⭐️ Premium"),
         ("settings", "⚙️ Settings"),
     ],
 }
