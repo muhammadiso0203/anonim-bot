@@ -65,10 +65,6 @@ class PremCB(CallbackData, prefix="prm"):
     arg: int = 0
 
 
-class OpenCB(CallbackData, prefix="opn"):
-    action: str          # ok
-
-
 class EmojiCB(CallbackData, prefix="emj"):
     action: str          # pick | reset | resetall | back
     idx: int = 0
@@ -517,20 +513,6 @@ def premium_kb(
            callback_data=PremCB(action="buy").pack())
     )
     kb.row(_b(label(lang, "btn_back"), callback_data=NavCB(to="link").pack()))
-    return kb.as_markup()
-
-
-def open_warning_kb(lang: str) -> InlineKeyboardMarkup:
-    """Premium egasiga yozishdan oldin rozilik."""
-    kb = InlineKeyboardBuilder()
-    kb.row(
-        _b(label(lang, "btn_write_signed"), style=GREEN,
-           callback_data=OpenCB(action="ok").pack())
-    )
-    kb.row(
-        _b(label(lang, "btn_cancel"), style=RED,
-           callback_data=CancelCB(scope="send").pack())
-    )
     return kb.as_markup()
 
 

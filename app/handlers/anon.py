@@ -13,16 +13,14 @@ from app.imagecard import render_card
 from app.keyboards import (
     CancelCB,
     MsgCB,
-    OpenCB,
     cancel_kb,
     cancel_send_kb,
-    open_warning_kb,
     report_kb,
     sent_kb,
     share_kb,
 )
 from app.locales import alert, t
-from app.states import AnonConfirm, AnonReply, AnonSend
+from app.states import AnonReply, AnonSend
 from app.utils import (
     FAIL,
     OK,
@@ -47,40 +45,16 @@ async def start_anon_session(
     message: Message, state: FSMContext, lang: str, target: Any
 ) -> None:
     """Foydalanuvchini «anonim yozish» holatiga o'tkazadi."""
-    # Premium egasi muallif ismini ko'radi — yozuvchi oldindan ogohlantiriladi
-    if open_mode_on(target):
-        await state.set_state(AnonConfirm.waiting)
-        await state.update_data(target_id=int(target["user_id"]))
-        await message.answer(t(lang, "open_warning"), reply_markup=open_warning_kb(lang))
-        return
-
     await state.set_state(AnonSend.writing)
     await state.update_data(target_id=int(target["user_id"]))
     text = t(lang, "anon_prompt")
+    # Qabul qiluvchi muallif ismini ko'radigan rejimda bo'lsa — bitta kichik
+    # satr. Yozishni to'smaydi, tugma ham bosilmaydi.
+    if open_mode_on(target):
+        text += "\n\n" + t(lang, "open_notice")
     if config.DEANON_ENABLED and config.SHOW_MODERATION_NOTICE:
         text += "\n" + t(lang, "moderation_notice")
     await message.answer(text, reply_markup=cancel_send_kb(lang))
-
-
-@router.callback_query(OpenCB.filter())
-async def cb_open_ok(call: CallbackQuery, state: FSMContext, lang: str) -> None:
-    """Yozuvchi ismi ko'rinishiga rozi bo'ldi."""
-    data = await state.get_data()
-    target_id = data.get("target_id")
-    if not target_id:
-        await call.answer(alert(lang, "msg_not_found"), show_alert=True)
-        return
-    await state.set_state(AnonSend.writing)
-    await call.answer()
-    if call.message is not None:
-        try:
-            await call.message.edit_text(
-                t(lang, "anon_prompt"), reply_markup=cancel_send_kb(lang)
-            )
-        except Exception:  # noqa: BLE001
-            await call.message.answer(
-                t(lang, "anon_prompt"), reply_markup=cancel_send_kb(lang)
-            )
 
 
 def _content_ok(message: Message) -> bool:

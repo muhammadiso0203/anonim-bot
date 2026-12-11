@@ -170,19 +170,26 @@ ko'radi va bir bosishda to'laydi.
 | | |
 |---|---|
 | 👤 **Kim yozganini ko'rish** | Obuna faol bo'lgandan keyin kelgan xabarlarda muallif ismi va username'i ko'rinadi |
-| 📊 **Batafsil statistika** | Bugun / hafta / oy / jami — xabarlar va havolaga kirganlar, 7 kunlik jadval bilan |
+| 🙋 **Yozuvchi #N** | Har bir yozuvchiga doimiy raqam — kim qayta-qayta yozayotgani ko'rinadi (ismsiz) |
+| 📊 **Batafsil statistika** | Bugun / hafta / oy / jami, 7 kunlik jadval, yozuvchilar soni va eng faollari |
 | 🔕 **Reklamasiz** | Admin qo'ygan reklama matni Premium egasiga ko'rsatilmaydi |
 
-**Muhim — bu yerda aldov yo'q.** Premium egasining havolasini bosgan odam
-xabar yozishdan **oldin** ogohlantiriladi:
+**🙋 Yozuvchi #N qanday ishlaydi.** Har bir (ega, yozuvchi) juftligi uchun
+bazada doimiy raqam saqlanadi (`aliases` jadvali). Bitta odam bitta egaga
+har doim bir xil raqam bo'lib ko'rinadi — `Yozuvchi #7`. Ism emas, shuning
+uchun anonimlik buzilmaydi, lekin ega kim takror yozayotganini ko'radi va
+aniq bitta odamni bloklay oladi. Raqamlar har bir ega uchun alohida
+boshlanadi, ya'ni ikki ega raqamlarni taqqoslab odamni aniqlay olmaydi.
+Bu Premium faol bo'lganda avtomatik ishlaydi.
 
-> ⚠️ **Diqqat!** Bu foydalanuvchida Premium obuna bor — xabar yozsangiz
-> **ismingiz va username'ingiz unga ko'rinadi**.
-> Anonim qolmoqchi bo'lsangiz — yozmang.
+**👤 Muallif ismi rejimida** yozuvchi yozish oynasida bitta kichik satrni
+ko'radi:
 
-Faqat **«✍️ Roziman, yozaman»** tugmasi bosilgandan keyin yozish oynasi
-ochiladi. Ya'ni muallif ismi ko'rinishi uning o'z roziligi bilan bo'ladi —
-hech kim aldanmaydi va botga shikoyat tushmaydi.
+> ℹ️ *Bu foydalanuvchi ismlar ko'rinadigan rejimni yoqgan.*
+
+Satr yozishni to'smaydi — tugma bosish kerak emas, darhol yozish mumkin.
+Ammo odam ismi ko'rinishini bilib yozadi: anonimlik va'da qilinib buzilmaydi,
+shuning uchun botga shikoyat ham tushmaydi.
 
 Premium egasi xohlasa bu rejimni o'chirib qo'yishi mumkin
 (**👤 Muallif ismi: ✅/❌**) — shunda xabarlar avvalgidek anonim keladi.

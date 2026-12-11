@@ -69,6 +69,7 @@ EDITABLE: tuple[tuple[str, str], ...] = (
     ("📤", "Yuborildi"),
     ("💾", "Zaxira nusxa"),
     ("📈", "Kunlik statistika"),
+    ("🙋", "Yozuvchi raqami"),
 )
 
 EDITABLE_MAP = dict(EDITABLE)

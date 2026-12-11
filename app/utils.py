@@ -246,6 +246,16 @@ def open_mode_on(receiver: Any) -> bool:
         return False
 
 
+def alias_on(receiver: Any) -> bool:
+    """Premium egasi «Yozuvchi #N» raqamini ko'radimi."""
+    if not config.PREMIUM_ENABLED:
+        return False
+    try:
+        return db.premium_active(receiver)
+    except (KeyError, IndexError, TypeError):
+        return False
+
+
 async def ad_suffix(user_row: Any) -> str:
     """Oddiy foydalanuvchiga reklama, Premium egasiga — bo'sh."""
     text = (settings.value("ad_text", "") or "").strip()
@@ -274,12 +284,18 @@ async def relay_message(
     followup = _album_followup(message, receiver_id)
 
     signed = kind == "anon" and open_mode_on(receiver)
+    aliased = kind == "anon" and not signed and alias_on(receiver)
     if signed:
         key_text, key_media = "incoming_signed_text", "incoming_signed_media"
+    elif aliased:
+        key_text, key_media = "incoming_alias_text", "incoming_alias_media"
     else:
         key_text = "incoming_text" if kind == "anon" else "reply_text"
         key_media = "incoming_media" if kind == "anon" else "reply_media"
     author = sender_name(await db.get_user(sender_id)) if signed else ""
+    alias = ""
+    if aliased:
+        alias = t(rlang, "alias_name", num=await db.alias_num(receiver_id, sender_id))
 
     mid: Optional[int] = None
     markup = None
@@ -303,16 +319,17 @@ async def relay_message(
         if message.text and not verbatim:
             sent = await bot.send_message(
                 receiver_id,
-                t(rlang, key_text, text=rich_text(message), author=author),
+                t(rlang, key_text, text=rich_text(message), author=author, alias=alias),
                 reply_markup=markup,
             )
             dest_id = sent.message_id
 
         elif kind_name in CAPTION_CONTENT and not followup and not verbatim:
             if message.caption:
-                caption = t(rlang, key_text, text=rich_text(message), author=author)
+                caption = t(rlang, key_text, text=rich_text(message),
+                                author=author, alias=alias)
             else:
-                caption = t(rlang, key_media, author=author)
+                caption = t(rlang, key_media, author=author, alias=alias)
             sent = await bot.copy_message(
                 chat_id=receiver_id,
                 from_chat_id=message.chat.id,
@@ -328,7 +345,9 @@ async def relay_message(
             # premium emojili xabarlar: alohida sarlavha + aynan nusxa.
             # Nusxalashda premium emoji va stikerlar asl holida yetib boradi.
             if not followup:
-                header = await bot.send_message(receiver_id, t(rlang, key_media, author=author))
+                header = await bot.send_message(
+                    receiver_id, t(rlang, key_media, author=author, alias=alias)
+                )
                 dest_id2 = header.message_id
             sent = await bot.copy_message(
                 chat_id=receiver_id,

@@ -392,10 +392,10 @@ TEXTS: dict[str, dict[str, str]] = {
             "⭐️ <b>Premium obuna</b>\n"
             "<blockquote>👤 <b>Kim yozganini ko'rasiz</b> — obuna faol bo'lgandan "
             "keyin kelgan xabarlarda muallif ismi ko'rinadi.\n"
+            "🙋 <b>Takroriy yozuvchilar</b> — har bir yozuvchiga doimiy raqam: "
+            "«Yozuvchi #7». Kim qayta-qayta yozayotgani ko'rinadi.\n"
             "📊 <b>Batafsil statistika</b> — kunlik, haftalik va oylik.\n"
             "🔕 <b>Reklamasiz</b> — bot ichida reklama ko'rinmaydi.</blockquote>\n"
-            "⚠️ <i>Halol ishlaydi: sizga yozmoqchi bo'lgan odam oldindan "
-            "ogohlantiriladi va ismi ko'rinishini bilib turib yozadi.</i>\n\n"
             "Narxi: <b>{price}</b> ⭐️ — <b>{days}</b> kunga."
         ),
         "btn_premium_buy": "⭐️ {price} Stars — sotib olish",
@@ -415,13 +415,19 @@ TEXTS: dict[str, dict[str, str]] = {
         "premium_mode_on": "👤 Endi muallif ismi ko'rinadi.",
         "premium_mode_off": "🔕 Muallif ismi ko'rsatilmaydi — xabarlar anonim keladi.",
         # --- ochiq rejim: yozuvchiga ogohlantirish
-        "open_warning": (
-            "⚠️ <b>Diqqat!</b>\n"
-            "Bu foydalanuvchida Premium obuna bor — xabar yozsangiz "
-            "<b>ismingiz va username'ingiz unga ko'rinadi</b>.\n"
-            "<blockquote>Anonim qolmoqchi bo'lsangiz — yozmang.</blockquote>"
+        "open_notice": "ℹ️ <i>Bu foydalanuvchi ismlar ko'rinadigan rejimni yoqgan.</i>",
+        "alias_name": "Yozuvchi #{num}",
+        "incoming_alias_text": (
+            "💬 <b>Sizda yangi anonim xabar bor!</b>\n"
+            "🙋 <i>{alias}</i>\n\n"
+            "<blockquote>{text}</blockquote>\n\n"
+            "↩️ <i>Javob berish uchun suring.</i>"
         ),
-        "btn_write_signed": "✍️ Roziman, yozaman",
+        "incoming_alias_media": (
+            "💬 <b>Sizda yangi anonim xabar bor!</b>\n"
+            "🙋 <i>{alias}</i>\n\n"
+            "↩️ <i>Javob berish uchun suring.</i>"
+        ),
         "incoming_signed_text": (
             "💬 <b>Sizga yangi xabar!</b>\n"
             "👤 {author}\n"
@@ -442,8 +448,11 @@ TEXTS: dict[str, dict[str, str]] = {
             "<b>Hafta:</b> 💬 {w_msg} · 👀 {w_view}\n"
             "<b>Oy:</b> 💬 {m_msg} · 👀 {m_view}\n"
             "<b>Jami:</b> 💬 {t_msg} · 👀 {t_view}\n"
+            "🙋 <b>Yozuvchilar:</b> {writers} xil odam{top}\n"
             "<pre>{chart}</pre>"
         ),
+        "premium_top": " — eng ko'p: {list}",
+        "premium_top_item": "#{num} ({count})",
         "premium_only": "⭐️ Bu imkoniyat faqat Premium obunachilar uchun.",
         # --- Premium: admin tomoni
         "btn_adm_premium": "⭐️ Premium",
@@ -833,10 +842,10 @@ TEXTS: dict[str, dict[str, str]] = {
             "⭐️ <b>Premium-подписка</b>\n"
             "<blockquote>👤 <b>Видно, кто написал</b> — в сообщениях, пришедших "
             "после активации, показывается имя автора.\n"
+            "🙋 <b>Постоянные авторы</b> — у каждого автора свой номер: "
+            "«Автор #7». Видно, кто пишет повторно.\n"
             "📊 <b>Подробная статистика</b> — за день, неделю и месяц.\n"
             "🔕 <b>Без рекламы</b> — в боте не показывается реклама.</blockquote>\n"
-            "⚠️ <i>Работает честно: тот, кто собирается вам написать, заранее "
-            "предупреждается и пишет, зная, что его имя будет видно.</i>\n\n"
             "Цена: <b>{price}</b> ⭐️ за <b>{days}</b> дней."
         ),
         "btn_premium_buy": "⭐️ Купить за {price} Stars",
@@ -855,13 +864,19 @@ TEXTS: dict[str, dict[str, str]] = {
         "btn_premium_mode": "👤 Имя автора: {state}",
         "premium_mode_on": "👤 Теперь имя автора видно.",
         "premium_mode_off": "🔕 Имя автора не показывается — сообщения приходят анонимно.",
-        "open_warning": (
-            "⚠️ <b>Внимание!</b>\n"
-            "У этого пользователя Premium — если напишете, "
-            "<b>ваше имя и username будут ему видны</b>.\n"
-            "<blockquote>Хотите остаться анонимным — не пишите.</blockquote>"
+        "open_notice": "ℹ️ <i>Этот пользователь включил показ имени автора.</i>",
+        "alias_name": "Автор #{num}",
+        "incoming_alias_text": (
+            "💬 <b>Новое анонимное сообщение!</b>\n"
+            "🙋 <i>{alias}</i>\n\n"
+            "<blockquote>{text}</blockquote>\n\n"
+            "↩️ <i>Свайпните, чтобы ответить.</i>"
         ),
-        "btn_write_signed": "✍️ Согласен, напишу",
+        "incoming_alias_media": (
+            "💬 <b>Новое анонимное сообщение!</b>\n"
+            "🙋 <i>{alias}</i>\n\n"
+            "↩️ <i>Свайпните, чтобы ответить.</i>"
+        ),
         "incoming_signed_text": (
             "💬 <b>Вам новое сообщение!</b>\n"
             "👤 {author}\n"
@@ -881,8 +896,11 @@ TEXTS: dict[str, dict[str, str]] = {
             "<b>Неделя:</b> 💬 {w_msg} · 👀 {w_view}\n"
             "<b>Месяц:</b> 💬 {m_msg} · 👀 {m_view}\n"
             "<b>Всего:</b> 💬 {t_msg} · 👀 {t_view}\n"
+            "🙋 <b>Авторов:</b> {writers}{top}\n"
             "<pre>{chart}</pre>"
         ),
+        "premium_top": " — больше всех: {list}",
+        "premium_top_item": "#{num} ({count})",
         "premium_only": "⭐️ Эта возможность только для Premium-подписчиков.",
         "btn_adm_premium": "⭐️ Premium",
         "premium_admin": (
@@ -1269,10 +1287,10 @@ TEXTS: dict[str, dict[str, str]] = {
             "⭐️ <b>Premium subscription</b>\n"
             "<blockquote>👤 <b>See who wrote</b> — messages that arrive after "
             "activation show the author's name.\n"
+            "🙋 <b>Repeat writers</b> — every writer gets a permanent number: "
+            "\"Writer #7\". You can see who writes again and again.\n"
             "📊 <b>Detailed statistics</b> — daily, weekly and monthly.\n"
             "🔕 <b>No ads</b> — no promotions inside the bot.</blockquote>\n"
-            "⚠️ <i>It works honestly: anyone about to write to you is warned "
-            "beforehand and writes knowing their name will be visible.</i>\n\n"
             "Price: <b>{price}</b> ⭐️ for <b>{days}</b> days."
         ),
         "btn_premium_buy": "⭐️ Buy for {price} Stars",
@@ -1291,13 +1309,19 @@ TEXTS: dict[str, dict[str, str]] = {
         "btn_premium_mode": "👤 Author's name: {state}",
         "premium_mode_on": "👤 The author's name is now shown.",
         "premium_mode_off": "🔕 The author's name is hidden — messages arrive anonymously.",
-        "open_warning": (
-            "⚠️ <b>Heads up!</b>\n"
-            "This user has Premium — if you write, <b>your name and username "
-            "will be visible to them</b>.\n"
-            "<blockquote>If you want to stay anonymous — don't write.</blockquote>"
+        "open_notice": "ℹ️ <i>This user has turned on author names.</i>",
+        "alias_name": "Writer #{num}",
+        "incoming_alias_text": (
+            "💬 <b>You have a new anonymous message!</b>\n"
+            "🙋 <i>{alias}</i>\n\n"
+            "<blockquote>{text}</blockquote>\n\n"
+            "↩️ <i>Swipe to reply.</i>"
         ),
-        "btn_write_signed": "✍️ I agree, I'll write",
+        "incoming_alias_media": (
+            "💬 <b>You have a new anonymous message!</b>\n"
+            "🙋 <i>{alias}</i>\n\n"
+            "↩️ <i>Swipe to reply.</i>"
+        ),
         "incoming_signed_text": (
             "💬 <b>You have a new message!</b>\n"
             "👤 {author}\n"
@@ -1317,8 +1341,11 @@ TEXTS: dict[str, dict[str, str]] = {
             "<b>Week:</b> 💬 {w_msg} · 👀 {w_view}\n"
             "<b>Month:</b> 💬 {m_msg} · 👀 {m_view}\n"
             "<b>Total:</b> 💬 {t_msg} · 👀 {t_view}\n"
+            "🙋 <b>Writers:</b> {writers}{top}\n"
             "<pre>{chart}</pre>"
         ),
+        "premium_top": " — most active: {list}",
+        "premium_top_item": "#{num} ({count})",
         "premium_only": "⭐️ This feature is for Premium subscribers only.",
         "btn_adm_premium": "⭐️ Premium",
         "premium_admin": (

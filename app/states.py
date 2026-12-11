@@ -7,11 +7,6 @@ class AnonSend(StatesGroup):
     writing = State()
 
 
-class AnonConfirm(StatesGroup):
-    """Premium egasiga yozishdan oldin rozilik kutilyapti."""
-    waiting = State()
-
-
 class AnonReply(StatesGroup):
     """Kelgan xabarga javob yozyapti."""
     writing = State()
